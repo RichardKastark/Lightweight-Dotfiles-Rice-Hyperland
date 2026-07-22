@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+
+# Rofi options
+theme_str='
+    window { width: 500px; }
+    listview { lines: 8; }
+'
+
+# Get Wi-Fi status
+wifi_status=$(nmcli radio wifi)
+
+if [ "$wifi_status" = "enabled" ]; then
+    status_msg="On"
+    toggle_msg="Turn Off Wi-Fi"
+else
+    status_msg="Off"
+    toggle_msg="Turn On Wi-Fi"
+fi
+
+# List available networks
+networks=$(nmcli -t -f SSID,SIGNAL,SECURITY,ACTIVE dev wifi list | grep -v '^:' | sort -t: -k2 -rn)
+
+# Generate menu options
+options="$toggle_msg\nSaved connections"
+if [ "$wifi_status" = "enabled" ] && [ -n "$networks" ]; then
+    while IFS=: read -r ssid signal security active; do
+        [ -z "$ssid" ] && continue
+        # Lock symbol if protected
+        lock=""
+        if [ "$security" != "--" ]; then
+            lock="🔒"
+        fi
+        # Indicator if active
+        marker="  "
+        if [ "$active" = "yes" ]; then
+            marker="✔ "
+        fi
+        options="$options\n$marker$ssid ($signal% $lock)"
+    done <<< "$networks"
+fi
+
+choice=$(echo -e "$options" | rofi -dmenu -p "Wi-Fi ($status_msg)" -theme-str "$theme_str")
+
+[ -z "$choice" ] && exit 0
+
+if [ "$choice" = "Turn On Wi-Fi" ]; then
+    nmcli radio wifi on
+elif [ "$choice" = "Turn Off Wi-Fi" ]; then
+    nmcli radio wifi off
+elif [ "$choice" = "Saved connections" ]; then
+    foot -T "Network Manager" -e nmtui
+else
+    # Clean selection to get the SSID
+    ssid=$(echo "$choice" | sed -E 's/^(✔ |  )//' | awk -F' \(' '{print $1}')
+    
+    # Check if already active
+    if grep -q "^✔ " <<< "$choice"; then
+        notify-send "Wi-Fi" "Already connected to $ssid"
+        exit 0
+    fi
+    
+    # Check if open security
+    is_protected=$(grep "🔒" <<< "$choice")
+    
+    if [ -z "$is_protected" ]; then
+        notify-send "Wi-Fi" "Connecting to $ssid..."
+        if nmcli dev wifi connect "$ssid"; then
+            notify-send "Wi-Fi" "Connected to $ssid"
+        else
+            notify-send "Wi-Fi" "Error connecting to $ssid"
+        fi
+    else
+        # Ask for password using Rofi
+        pass=$(rofi -dmenu -password -p "Password for $ssid" -theme-str 'window { width: 300px; } listview { lines: 0; }')
+        [ -z "$pass" ] && exit 0
+        
+        notify-send "Wi-Fi" "Connecting to $ssid..."
+        if nmcli dev wifi connect "$ssid" password "$pass"; then
+            notify-send "Wi-Fi" "Connected to $ssid"
+        else
+            notify-send "Wi-Fi" "Error connecting to $ssid (Check password)"
+        fi
+    fi
+fi

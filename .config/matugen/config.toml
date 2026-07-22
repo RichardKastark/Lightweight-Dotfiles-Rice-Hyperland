@@ -1,0 +1,75 @@
+[config]
+prefer = "less-saturation"
+
+[templates.waybar]
+input_path = '~/.config/matugen/templates/waybar-colors.css'
+output_path = '~/.config/waybar/colors.css'
+post_hook = 'pkill -SIGUSR2 waybar'
+
+[templates.foot]
+input_path = "~/.config/matugen/templates/foot-colors.ini"
+output_path = "~/.config/foot/colors.ini"
+
+[templates.hyprland]
+input_path = '~/.config/matugen/templates/hyprland-colors.lua'
+output_path = '~/.config/hypr/colors.lua'
+post_hook = 'hyprctl reload'
+
+[templates.wlogout]
+input_path = '~/.config/matugen/templates/wlogout-colors.css'
+output_path = '~/.config/wlogout/colors.css'
+
+[templates.rofi]
+input_path = '~/.config/matugen/templates/rofi-colors.rasi'
+output_path = '~/.config/rofi/colors.rasi'
+
+[templates.mako]
+input_path = '~/.config/matugen/templates/mako-colors.ini'
+output_path = '~/.config/mako/colors.ini'
+post_hook = 'makoctl reload'
+
+[templates.cava]
+input_path = '~/.config/matugen/templates/cava-config'
+output_path = '~/.config/cava/config'
+post_hook = 'pkill -USR1 cava'
+
+[templates.btop]
+input_path = '~/.config/matugen/templates/btop-matugen.theme'
+output_path = '~/.config/btop/themes/matugen.theme'
+
+[templates.hyprlock]
+input_path = '~/.config/matugen/templates/hyprlock-colors.conf'
+output_path = '~/.config/hypr/hyprlock-colors.conf'
+
+[templates.gtk3]
+input_path = '~/.config/matugen/templates/gtk-colors.css'
+output_path = '~/.config/gtk-3.0/gtk.css'
+
+[templates.gtk4]
+input_path = '~/.config/matugen/templates/gtk-colors.css'
+output_path = '~/.config/gtk-4.0/gtk.css'
+
+[templates.wob]
+input_path = '~/.config/matugen/templates/wob.ini'
+output_path = '~/.config/wob/wob.ini'
+post_hook = 'pkill -x wob || true'
+
+[templates.yazi]
+input_path = '~/.config/matugen/templates/yazi-theme.toml'
+output_path = '~/.config/yazi/theme.toml'
+
+[templates.kitty]
+input_path = '~/.config/matugen/templates/kitty-colors.conf'
+output_path = '~/.config/kitty/colors.conf'
+
+# User apps configs themes
+
+[templates.rmpc]
+input_path = '~/.config/matugen/templates/rmpc-theme.ron'
+output_path = '~/.config/rmpc/theme.ron'
+
+[templates.nvim]
+input_path = '~/.config/matugen/templates/nvim-colors.lua'
+output_path = '~/.config/nvim/generated.lua'
+post_hook = 'pkill -SIGUSR1 nvim'
+

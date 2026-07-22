@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+
+# Rofi options
+theme_str='
+    window { width: 400px; }
+    listview { lines: 6; }
+'
+
+# Get Bluetooth status
+power_status=$(bluetoothctl show | grep "Powered:" | awk '{print $2}')
+
+if [ "$power_status" = "yes" ]; then
+    status_msg="On"
+    toggle_msg="Turn Off Bluetooth"
+else
+    status_msg="Off"
+    toggle_msg="Turn On Bluetooth"
+fi
+
+# List paired devices
+paired_devices=$(bluetoothctl devices | awk '{print $2, substr($0, index($0,$3))}')
+
+# Generate menu options
+options="$toggle_msg\nScan for devices"
+if [ -n "$paired_devices" ]; then
+    while read -r mac name; do
+        # Check if connected
+        info=$(bluetoothctl info "$mac")
+        if grep -q "Connected: yes" <<< "$info"; then
+            options="$options\nDisconnect: $name ($mac)"
+        else
+            options="$options\nConnect: $name ($mac)"
+        fi
+    done <<< "$paired_devices"
+fi
+
+choice=$(echo -e "$options" | rofi -dmenu -p "Bluetooth ($status_msg)" -theme-str "$theme_str")
+
+[ -z "$choice" ] && exit 0
+
+if [ "$choice" = "Turn On Bluetooth" ]; then
+    bluetoothctl power on
+elif [ "$choice" = "Turn Off Bluetooth" ]; then
+    bluetoothctl power off
+elif [ "$choice" = "Scan for devices" ]; then
+    # Open terminal with interactive scan
+    foot -T "Bluetooth Scan" -e bluetoothctl
+elif grep -q "Connect:" <<< "$choice"; then
+    mac=$(echo "$choice" | awk -F'(' '{print $2}' | tr -d ')')
+    name=$(echo "$choice" | awk -F'Connect: ' '{print $2}' | awk -F' \(' '{print $1}')
+    notify-send "Bluetooth" "Connecting to $name..."
+    if bluetoothctl connect "$mac"; then
+        notify-send "Bluetooth" "Connected to $name"
+    else
+        notify-send "Bluetooth" "Error connecting to $name"
+    fi
+elif grep -q "Disconnect:" <<< "$choice"; then
+    mac=$(echo "$choice" | awk -F'(' '{print $2}' | tr -d ')')
+    name=$(echo "$choice" | awk -F'Disconnect: ' '{print $2}' | awk -F' \(' '{print $1}')
+    bluetoothctl disconnect "$mac"
+    notify-send "Bluetooth" "Disconnected from $name"
+fi

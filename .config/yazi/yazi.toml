@@ -1,0 +1,36 @@
+[opener]
+wps = [
+    { run = 'flatpak run com.wps.Office %s', desc = "WPS Office", orphan = true },
+]
+gedit = [
+    { run = 'flatpak run org.gnome.gedit %s', desc = "Gedit", orphan = true },
+]
+nvim = [
+    { run = 'foot -e nvim %s', desc = "Neovim", block = true },
+]
+mpv = [
+    { run = 'flatpak run io.mpv.Mpv %s', desc = "mpv", orphan = true },
+]
+geeqie = [
+    { run = 'flatpak run org.geeqie.Geeqie %s', desc = "Geeqie", orphan = true },
+]
+brave = [
+    { run = 'flatpak run com.brave.Browser %s', desc = "Brave", orphan = true },
+]
+chrome = [
+    { run = 'flatpak run com.google.Chrome %s', desc = "Chrome", orphan = true },
+]
+
+[open]
+prepend_rules = [
+    { url = "*.pdf",  use = ["wps", "brave", "chrome"] },
+    { url = "*.pptx", use = ["wps"] },
+    { url = "*.ppt",  use = ["wps"] },
+    { url = "*.xlsx", use = ["wps"] },
+    { url = "*.xls",  use = ["wps"] },
+    { url = "*.docx", use = ["wps"] },
+    { url = "*.doc",  use = ["wps"] },
+    { mime = "text/*",  use = ["nvim", "gedit"] },
+    { mime = "video/*", use = ["mpv"] },
+    { mime = "image/*", use = ["geeqie"] },
+]

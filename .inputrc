@@ -1,0 +1,5 @@
+# Input reading configuration for Readline (BASH)
+# Allows searching command history by typing the first letters and pressing the arrow keys
+
+"\e[A": history-search-backward
+"\e[B": history-search-forward

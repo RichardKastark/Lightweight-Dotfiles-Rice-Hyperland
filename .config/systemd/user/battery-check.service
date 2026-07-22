@@ -1,0 +1,6 @@
+[Unit]
+Description=Battery check
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/hypr/scripts/battery-check.sh

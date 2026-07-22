@@ -1,0 +1,23 @@
+# Yazi theme generated dynamically by Matugen
+
+[manager]
+# Current directory path in the header (Primary theme color)
+cwd = { fg = "{{colors.primary.default.hex}}", bold = true }
+
+# Border around the panes (Outline theme color)
+border_style = { fg = "{{colors.outline.default.hex}}" }
+
+# Selected files styling
+selection = { fg = "{{colors.on_primary_container.default.hex}}", bg = "{{colors.primary_container.default.hex}}", bold = true }
+
+[status]
+# Status bar styling
+primary   = { fg = "{{colors.on_primary.default.hex}}", bg = "{{colors.primary.default.hex}}", bold = true }
+secondary = { fg = "{{colors.on_secondary_container.default.hex}}", bg = "{{colors.secondary_container.default.hex}}" }
+tertiary  = { fg = "{{colors.on_surface.default.hex}}", bg = "{{colors.surface_container.default.hex}}" }
+
+[icon]
+# Style directory icons to match the primary theme color
+prepend_rules = [
+    { name = "*/", fg = "{{colors.primary.default.hex}}" }
+]

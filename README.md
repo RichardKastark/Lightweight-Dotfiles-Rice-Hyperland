@@ -36,6 +36,10 @@ Here is the exact software stack used to build this minimal desktop environment:
 | **`mako`** | Lightweight Wayland-native notification daemon. |
 | **`rofi-wayland`** | Keyboard-driven application launcher and custom menu engine. |
 | **`yazi`** | Blazing fast terminal file manager written in Rust. |
+| **`gedit`** | Default GUI text editor for quick notes and text file modifications. |
+| **`mpd`** | Music Player Daemon. Background service managing the music database and playback. |
+| **`rmpc`** | Rust Music Player Client. A beautiful, modern, and highly customizable terminal (TUI) music client. |
+| **`cava`** | Console-based Audio Visualizer for ALSA, MPD, or PulseAudio/PipeWire. |
 | **`matugen`** | Dynamic color scheme generator parsing Material Design 3 palettes from wallpapers. |
 | **`hyprlock` & `hypridle`** | Native lock screen and system idle management (supports fprintd natively). |
 | **`hyprsunset`** | Blue light filter utility adjusting monitor color temperature. |
@@ -65,25 +69,54 @@ editor = "kitty nvim"
 ```
 Change this string to whatever terminal or GUI text editor you prefer (e.g. `"foot -e nano"`, `"code"`). The keybind `SUPER + N` in `keybinds.lua` will automatically execute your chosen editor.
 
+### File Associations & Default Editor (gedit)
+This rice includes `~/.config/mimeapps.list` to configure default file associations. By default, plain text files, markdown documents, and other code extensions are mapped to launch with **gedit** (`org.gnome.gedit.desktop`) to provide a clean and straightforward GUI text editing experience.
+
 ---
 
 ## 4. Installation Guide
 
-### Step 1: Base Arch Linux Setup
-Ensure you have a working base Arch Linux installation with Wayland and your preferred graphics drivers installed.
+This rice offers two installation methods: an automated script that configures everything dynamically (recommended), or a manual step-by-step installation for fine-grained control.
 
-### Step 2: Install Repository Packages
-Install the core packages and utilities:
+### Option A: Automatic Installation (Recommended)
+
+The easiest way to install this rice is to run the interactive `install.sh` script. It will ask for confirmation before modifying components, back up your current configurations, install pacman and AUR dependencies (supporting both `paru` and `yay`), copy all dotfiles, and dynamically substitute hardcoded usernames and paths to match your local profile.
+
+To run the automatic installer, simply clone this repository and execute the script:
+
 ```bash
-sudo pacman -S hyprland waybar mako foot fish greetd greetd-tui hyprlock hypridle hyprsunset brightnessctl playerctl power-profiles-daemon NetworkManager bluez bluez-utils usbutils udisks2 wl-clipboard cliphist grim slurp satty wf-recorder fastfetch btop imagemagick bash-completion
+# Clone this repository
+git clone https://github.com/RichardKastark/Lightweight-Dotfiles-Rice-Hyperland.git
+cd Lightweight-Dotfiles-Rice-Hyperland
+
+# Make the installer executable (if it isn't already)
+chmod +x install.sh
+
+# Run the installer (it will prompt for sudo internally when needed)
+./install.sh
 ```
 
-Install AUR packages using your favorite AUR helper (e.g., `paru`):
+---
+
+### Option B: Manual Installation
+
+If you prefer to configure the system step-by-step, follow these instructions:
+
+#### Step 1: Base Arch Linux Setup
+Ensure you have a working base Arch Linux installation with Wayland and your preferred graphics drivers installed.
+
+#### Step 2: Install Repository Packages
+Install the core packages and utilities (including **gedit** as the default editor):
+```bash
+sudo pacman -S hyprland waybar mako foot fish greetd greetd-tuigreet hyprlock hypridle hyprsunset brightnessctl playerctl power-profiles-daemon networkmanager bluez bluez-utils usbutils udisks2 wl-clipboard cliphist grim slurp satty wf-recorder fastfetch btop imagemagick bash-completion gedit
+```
+
+Install AUR packages (including the **MPD** server and the **RMPC** client) using your favorite AUR helper (e.g., `paru`):
 ```bash
 paru -S rofi-wayland wlogout xdg-desktop-portal-termfilechooser matugen-bin awww rmpc-git mpd
 ```
 
-### Step 3: Deploy Home Dotfiles
+#### Step 3: Deploy Home Dotfiles
 Clone the repository and copy the configurations to your user's home directory:
 ```bash
 # Clone this repository
@@ -91,6 +124,7 @@ git clone https://github.com/RichardKastark/Lightweight-Dotfiles-Rice-Hyperland.
 cd Lightweight-Dotfiles-Rice-Hyperland
 
 # Copy .config files (overwrite existing defaults if any)
+mkdir -p ~/.config
 cp -r .config/* ~/.config/
 
 # Copy home configuration files
@@ -100,6 +134,26 @@ cp .inputrc ~/
 # Copy Wallpapers directory
 cp -r Pictures ~/
 ```
+
+*Note: If you are not using the automatic installer, you must manually edit `/home/richard` references in `~/.config/gtk-3.0/bookmarks` and `~/.config/xdg-desktop-portal-termfilechooser/config` to match your own username.*
+
+#### Step 4: Music Player Setup (MPD & RMPC)
+This rice integrates **MPD (Music Player Daemon)** as the background music server and **RMPC** as the frontend terminal client. Follow these steps to configure them:
+
+1. Create the necessary local database directory and files for MPD:
+   ```bash
+   mkdir -p ~/.local/share/mpd/playlists
+   touch ~/.local/share/mpd/database
+   ```
+2. Enable and start the MPD user-level systemd service:
+   ```bash
+   systemctl --user enable --now mpd.service
+   ```
+3. To start listening and managing your library, open your terminal and launch the client:
+   ```bash
+   rmpc
+   ```
+   *Note: Ensure your local music is stored in `~/Music` as configured in `~/.config/mpd/mpd.conf`.*
 
 ---
 

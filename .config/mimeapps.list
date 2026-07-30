@@ -1,0 +1,22 @@
+[Default Applications]
+text/html=google-chrome.desktop
+x-scheme-handler/http=google-chrome.desktop
+x-scheme-handler/https=google-chrome.desktop
+x-scheme-handler/about=google-chrome.desktop
+x-scheme-handler/unknown=google-chrome.desktop
+inode/directory=yazi-foot.desktop
+x-scheme-handler/opencode=opencode-desktop-handler.desktop
+x-scheme-handler/obsidian=obsidian.desktop
+x-scheme-handler/codex=ChatGPT.desktop
+text/plain=org.gnome.gedit.desktop
+text/markdown=org.gnome.gedit.desktop
+text/x-markdown=org.gnome.gedit.desktop
+application/x-extension-md=org.gnome.gedit.desktop
+application/x-extension-markdown=org.gnome.gedit.desktop
+
+[Added Associations]
+text/plain=org.gnome.gedit.desktop;
+text/markdown=org.gnome.gedit.desktop;
+text/x-markdown=org.gnome.gedit.desktop;
+application/x-extension-md=org.gnome.gedit.desktop;
+application/x-extension-markdown=org.gnome.gedit.desktop;

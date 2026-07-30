@@ -9,6 +9,8 @@ local fileManager = "foot -e yazi"
 local menu = "rofi -show drun"
 local locker = "hyprlock"
 local editor = "kitty nvim"
+local music = "foot -e rmpc"
+
 ---------------------
 ---- KEYBINDINGS ----
 ---------------------
@@ -19,41 +21,39 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 --- Screenrecord and screenshot
 -- Area capture → annotate with satty → save
-hl.bind(
-	"Print",
-	hl.dsp.exec_cmd(
-		'grim -g "$(slurp)" -t ppm - | satty --filename - --output-filename ~/Pictures/Screenshots/satty-$(date +%Y%m%d-%H%M%S).png'
-	)
-)
+hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" -t ppm - | satty --filename - --output-filename ~/Pictures/Screenshots/satty-$(date +%Y%m%d-%H%M%S).png'))
 -- Area capture → direct to clipboard (without annotating, faster)
-hl.bind(
-	mainMod .. " + Print",
-	hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy && notify-send "Screenshot copied" "Area copied to clipboard"')
-)
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy && notify-send "Screenshot copied" "Area copied to clipboard"'))
 -- Area capture → direct to file in ~/Pictures/Screenshots/
-hl.bind(
-	mainMod .. " + SHIFT + Print",
-	hl.dsp.exec_cmd(
-		'grim -g "$(slurp)" ~/Pictures/Screenshots/screenshot-$(date +%Y%m%d-%H%M%S).png && notify-send "Screenshot saved" "Area saved in Screenshots"'
-	)
-)
+hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd('grim -g "$(slurp)" ~/Pictures/Screenshots/screenshot-$(date +%Y%m%d-%H%M%S).png && notify-send "Screenshot saved" "Area saved in Screenshots"'))
 -- Fullscreen capture → direct to clipboard (fast)
-hl.bind(
-	mainMod .. " + P",
-	hl.dsp.exec_cmd('grim - | wl-copy && notify-send "Screenshot copied" "Fullscreen copied to clipboard"')
-)
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd('grim - | wl-copy && notify-send "Screenshot copied" "Fullscreen copied to clipboard"'))
 -- Fullscreen capture → direct to file in ~/Pictures/Screenshots/
-hl.bind(
-	mainMod .. " + SHIFT + P",
-	hl.dsp.exec_cmd(
-		'grim ~/Pictures/Screenshots/screenshot-$(date +%Y%m%d-%H%M%S).png && notify-send "Screenshot saved" "Fullscreen"'
-	)
-)
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd('grim ~/Pictures/Screenshots/screenshot-$(date +%Y%m%d-%H%M%S).png && notify-send "Screenshot saved" "Fullscreen"'))
 -- Screenrecord
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenrecord.sh"))
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenrecord-mic.sh"))
 
---Window commands
+--- Execution commands
+-- Applications
+hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
+hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd(altTerminal))
+hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(editor))
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(locker))
+hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd(music))
+-- Scripts
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("~/.config/hypr/scripts/rofi-bluetooth"))
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("~/.config/hypr/scripts/rofi-wifi"))
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper.sh"))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.config/hypr/scripts/cliphist-rofi-img"))
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-transparency.sh"))
+
+--- Window commands
+-- Basic Window Commands
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
 hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle only
 hl.bind(mainMod .. " + comma", function()
@@ -64,21 +64,6 @@ end)
 hl.bind(mainMod .. " + period", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + equal", hl.dsp.layout("splitratio +0.05"))
 hl.bind(mainMod .. " + minus", hl.dsp.layout("splitratio -0.05"))
-
--- Execution commands
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
-hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd(altTerminal))
-hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(menu))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(editor))
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("~/.config/hypr/scripts/rofi-bluetooth"))
-hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("~/.config/hypr/scripts/rofi-wifi"))
--- hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(locker))
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper.sh"))
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
-hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.config/hypr/scripts/cliphist-rofi-img"))
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
@@ -94,7 +79,7 @@ for i = 1, 10 do
 	hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
 
--- Example special workspace (scratchpad)
+-- Special workspace (scratchpad)
 hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
@@ -106,7 +91,7 @@ hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- Laptop multimedia keys for volume and LCD brightness with WOB
+-- Laptop multimedia keys for volume and LCD brightness with WOB, script: ~/.config/hypr/scripts/volume_brightness.sh
 hl.bind(
 	"XF86AudioRaiseVolume",
 	hl.dsp.exec_cmd("~/.config/hypr/scripts/volume_brightness.sh volume_up"),

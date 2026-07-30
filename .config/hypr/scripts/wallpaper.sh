@@ -52,7 +52,7 @@ SELECTED_WALL=$(for img in *.jpg *.png *.jpeg; do
 SELECTED_PATH="$WALLPAPER_DIR/$SELECTED_WALL"
 
 # Apply background and regenerate palette
-awww img "$SELECTED_PATH" --transition-type outer --transition-fps 60 --transition-duration 0.8
+awww img "$SELECTED_PATH" --transition-type wipe --transition-fps 60 --transition-duration 3
 matugen image "$SELECTED_PATH"
 
 mkdir -p "$(dirname "$SYMLINK_PATH")"

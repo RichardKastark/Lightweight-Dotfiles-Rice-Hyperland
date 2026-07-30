@@ -1,5 +1,5 @@
 return {
-    active_border   = "rgb(f5b2e1)",
-    active_border2  = "rgb(f5b9a3)",
-    inactive_border = "rgb(9b8d94)",
+    active_border   = "rgb(edb4eb)",
+    active_border2  = "rgb(f6b8ac)",
+    inactive_border = "rgb(998d96)",
 }

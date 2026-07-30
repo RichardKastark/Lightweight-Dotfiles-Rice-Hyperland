@@ -11,9 +11,9 @@ local suppressMaximizeRule = hl.window_rule({
     -- Ignore maximize requests from all apps. You'll probably like this.
     name  = "suppress-maximize-events",
     match = { class = ".*" },
-
     suppress_event = "maximize",
 })
+
 -- suppressMaximizeRule:set_enabled(false)
 
 hl.window_rule({
@@ -27,7 +27,6 @@ hl.window_rule({
         fullscreen = false,
         pin        = false,
     },
-
     no_focus = true,
 })
 
@@ -40,6 +39,7 @@ hl.window_rule({
 -- overlayLayerRule:set_enabled(false)
 
 -- Hyprland-run windowrule
+
 hl.window_rule({
     name  = "move-hyprland-run",
     match = { class = "hyprland-run" },
@@ -48,9 +48,9 @@ hl.window_rule({
     float = true,
 })
 
------------------------
----- LOOK AND FEEL ----
------------------------
+--------------------------------
+---- LOOK/TRANSPARENCY/BLUR ----
+--------------------------------
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 
@@ -81,7 +81,8 @@ hl.config({
         rounding       = 10,
         rounding_power = 4,
 
-        -- Change transparency of focused and unfocused windows
+-- Change transparency of focused and unfocused windows
+
         active_opacity   = 0.9,
         inactive_opacity = 0.7,
 
@@ -104,6 +105,41 @@ hl.config({
         enabled = true,
     },
 })
+
+-- Disable transparency for Zotero (covers 'zotero', 'Zotero' or Flatpak ID)
+hl.window_rule({
+    name  = "opaque-zotero",
+    match = { class = "^(zotero|Zotero|org.zotero.Zotero)$" },
+
+    opaque = true,
+})
+
+-- Disable transparency for Okular (covers 'okular' or Flatpak ID)
+hl.window_rule({
+    name  = "opaque-okular",
+    match = { class = "^(okular|org.kde.okular)$" },
+
+    opaque = true,
+})
+
+-- Keep terminals transparent regardless of global opacity overrides (When SUPER + SHIFT + T)
+hl.window_rule({
+    name  = "transparent-kitty",
+    match = { class = "^(kitty)$" },
+
+    opacity = "0.85 0.85 override",
+})
+
+hl.window_rule({
+    name  = "transparent-foot",
+    match = { class = "^(foot)$" },
+
+    opacity = "0.85 0.85 override",
+})
+
+---------------------------------
+------ ANIMATIONS AND FEEL ------
+---------------------------------
 
 -- Default curves and animations, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
 hl.curve("easeOutQuint",   { type = "bezier", points = { {0.23, 1},    {0.32, 1}    } })
@@ -154,7 +190,7 @@ hl.animation({ leaf = "zoomFactor",    enabled = true,  speed = 5,    bezier = "
 -- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
 hl.config({
     dwindle = {
-        preserve_split = true, -- You probably want this
+        preserve_split = true, 
     },
 })
 
@@ -180,3 +216,4 @@ hl.window_rule({
     float = true,
     size  = "900 600",
 })
+

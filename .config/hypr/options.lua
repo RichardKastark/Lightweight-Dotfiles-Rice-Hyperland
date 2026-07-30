@@ -7,6 +7,7 @@
 hl.env("XCURSOR_SIZE", "16")
 hl.env("HYPRCURSOR_SIZE", "16")
 hl.env("GTK_USE_PORTAL", "1")
+hl.env("GTK_THEME", "Adwaita:dark")
 
 
 -----------------------

@@ -10,23 +10,24 @@
 --   hl.exec_cmd("waybar & hyprpaper & firefox")
 -- end)
 
--- Start Waybar in the background when booting Hyprland
-
 hl.on("hyprland.start", function()
+	-- Clean any zombie hyprlock processes from previous session
+	hl.exec_cmd("killall -9 hyprlock || true")
 	hl.exec_cmd(
 		"dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && systemctl --user restart waybar"
 	)
+	-- Force Dark Mode theme propagation via GSettings
+	hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'")
+	hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'")
+	-- Aplications
 	hl.exec_cmd("wl-paste --type text --watch cliphist store")
 	hl.exec_cmd("wl-paste --type image --watch cliphist store")
 	hl.exec_cmd("awww-daemon")
-	hl.exec_cmd("~/.config/hypr/scripts/wallpaper.sh --init")
 	hl.exec_cmd("hypridle")
 	hl.exec_cmd("hyprsunset")
-	hl.exec_cmd("mako") -- optional, D-Bus activates it automatically if not added here
+	hl.exec_cmd("mpd &") -- User extras "mpd" is a daemon for rmpc music player
+	-- Scripts
+	hl.exec_cmd("~/.config/hypr/scripts/wallpaper.sh --init")
 	hl.exec_cmd("~/.config/hypr/scripts/wob.sh &")
 	hl.exec_cmd("~/.config/hypr/scripts/bt-notify.sh")
-	-- User extras "mpd" is a daemon for rmpc music player
-	hl.exec_cmd("mpd &")
-	-- If you add swayosd-server, swww or the cursor later, they go in here:
-	-- hl.exec_cmd("hyprctl setcursor Bibata-Modern-Ice 24")
 end)

@@ -20,3 +20,9 @@ fi
 
 # Launch fastfetch on interactive startup
 fastfetch
+
+# CS50 compiler setup for C programs
+export CC=clang
+export CFLAGS="-fsanitize=signed-integer-overflow -fsanitize=undefined -ggdb3 -O0 -std=c11 -Wall -Werror -Wextra -Wno-sign-compare -Wno-unused-parameter -Wno-unused-variable"
+export LDLIBS="-lcrypt -lcs50 -lm"
+

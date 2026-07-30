@@ -2,22 +2,22 @@
 
 [manager]
 # Current directory path in the header (Primary theme color)
-cwd = { fg = "#f5b2e1", bold = true }
+cwd = { fg = "#edb4eb", bold = true }
 
 # Border around the panes (Outline theme color)
-border_style = { fg = "#9b8d94" }
+border_style = { fg = "#998d96" }
 
 # Selected files styling
-selection = { fg = "#ffd7f1", bg = "#68355d", bold = true }
+selection = { fg = "#ffd6fb", bg = "#633664", bold = true }
 
 [status]
 # Status bar styling
-primary   = { fg = "#4e1e45", bg = "#f5b2e1", bold = true }
-secondary = { fg = "#f9daed", bg = "#56404f" }
-tertiary  = { fg = "#ecdfe5", bg = "#241e22" }
+primary   = { fg = "#4a204c", bg = "#edb4eb", bold = true }
+secondary = { fg = "#f5dbf0", bg = "#534152" }
+tertiary  = { fg = "#ebdfe6", bg = "#241e23" }
 
 [icon]
 # Style directory icons to match the primary theme color
 prepend_rules = [
-    { name = "*/", fg = "#f5b2e1" }
+    { name = "*/", fg = "#edb4eb" }
 ]

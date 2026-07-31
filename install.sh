@@ -13,16 +13,18 @@ else
 fi
 
 if [ "$REAL_USER" = "root" ]; then
-  echo "Error: Este script no debe ser ejecutado directamente por la cuenta root nativa."
-  echo "Por favor ejecútalo como tu usuario normal, o usando sudo (ej. 'sudo ./install.sh')."
+  echo "Error: This script should not be executed directly by the root account."
+  echo "Please run it as a normal user, or using sudo (e.g., 'sudo ./install.sh')."
   exit 1
 fi
 
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 echo "========================================="
-echo "  Instalador del Rice Arch (Hyprland)    "
+echo "  Arch Rice Installer (Hyprland)         "
 echo "========================================="
-echo "Usuario real detectado: $REAL_USER"
-echo "Directorio Home real:   $REAL_HOME"
+echo "Real user detected: $REAL_USER"
+echo "Real home directory: $REAL_HOME"
 echo "========================================="
 echo
 
@@ -30,7 +32,7 @@ echo
 ask_confirm() {
   local prompt="$1"
   local reply
-  read -p "$prompt [S/n]: " reply
+  read -p "$prompt [Y/n]: " reply
   case "$reply" in
     [Nn][Oo]|[Nn]) return 1 ;;
     *) return 0 ;; # Default to Yes
@@ -38,88 +40,88 @@ ask_confirm() {
 }
 
 # --- 1. CONFIG BACKUP ---
-if ask_confirm "Quieres crear un backup de tu directorio ~/.config actual?"; then
+if ask_confirm "Do you want to create a backup of your current ~/.config directory?"; then
   BACKUP_DIR="$REAL_HOME/.config.backup-$(date +%Y%m%d-%H%M%S)"
   if [ -d "$REAL_HOME/.config" ]; then
-    echo "Creando backup de ~/.config en $BACKUP_DIR..."
+    echo "Creating backup of ~/.config to $BACKUP_DIR..."
     sudo -u "$REAL_USER" cp -r "$REAL_HOME/.config" "$BACKUP_DIR"
-    echo "¡Backup creado con éxito!"
+    echo "Backup created successfully!"
   else
-    echo "No se encontró la carpeta ~/.config para respaldar."
+    echo "No ~/.config directory found to back up."
   fi
 fi
 echo
 
 # --- 2. XDG USER DIRS ---
-if ask_confirm "Quieres actualizar los directorios de usuario xdg (xdg-user-dirs)?"; then
-  echo "Actualizando directorios de usuario..."
+if ask_confirm "Do you want to update the XDG user directories (xdg-user-dirs)?"; then
+  echo "Updating user directories..."
   sudo -u "$REAL_USER" xdg-user-dirs-update
-  echo "Directorios de usuario actualizados."
+  echo "User directories updated."
 fi
 echo
 
 # --- 3. LIGHTWEIGHT DISPLAY MANAGER (greetd) ---
-if ask_confirm "Quieres configurar y habilitar Greetd como gestor de entrada (display manager)?"; then
-  echo "Configurando Greetd..."
+if ask_confirm "Do you want to configure and enable Greetd as your display manager?"; then
+  echo "Configuring Greetd..."
   sudo mkdir -p /etc/greetd
   sudo cp Root_Configs/etc/greetd/config.toml /etc/greetd/config.toml
   sudo systemctl enable greetd.service
-  echo "Greetd configurado y habilitado."
+  echo "Greetd configured and enabled."
 fi
 echo
 
 # --- 4. NETWORK & NOTIFICATIONS ---
-if ask_confirm "Quieres instalar y configurar NetworkManager junto con las notificaciones de Wi-Fi?"; then
-  echo "Instalando networkmanager..."
+if ask_confirm "Do you want to install and configure NetworkManager along with Wi-Fi notifications?"; then
+  echo "Installing networkmanager..."
   sudo pacman -S --needed --noconfirm networkmanager
-  echo "Habilitando servicio NetworkManager..."
+  echo "Enabling NetworkManager service..."
   sudo systemctl enable NetworkManager
   
-  echo "Configurando script de notificación de Wi-Fi..."
+  echo "Configuring Wi-Fi notification script..."
   sudo mkdir -p /etc/NetworkManager/dispatcher.d
-  # Reemplazar 'richard' con el usuario real en el script del dispatcher de red
+  # Replace 'richard' with the real username in the network dispatcher script
   sed "s/USER_NAME=richard/USER_NAME=$REAL_USER/g" Root_Configs/etc/NetworkManager/dispatcher.d/50-wifi-notify > /tmp/50-wifi-notify
   sudo cp /tmp/50-wifi-notify /etc/NetworkManager/dispatcher.d/50-wifi-notify
   sudo chmod +x /etc/NetworkManager/dispatcher.d/50-wifi-notify
   rm -f /tmp/50-wifi-notify
-  echo "NetworkManager y notificaciones configurados."
+  echo "NetworkManager and notifications configured."
 fi
 echo
 
 # --- 5. SOUND (Pipewire) ---
-if ask_confirm "Quieres instalar y habilitar los servicios de audio de PipeWire?"; then
-  echo "Instalando paquetes de Pipewire..."
+if ask_confirm "Do you want to install and enable PipeWire audio services?"; then
+  echo "Installing PipeWire packages..."
   sudo pacman -S --needed --noconfirm pipewire pipewire-pulse wireplumber alsa-utils
   
-  echo "Habilitando servicios a nivel de usuario..."
+  echo "Enabling user-level services..."
   sudo -u "$REAL_USER" systemctl --user enable pipewire pipewire-pulse wireplumber
-  echo "Audio (Pipewire) habilitado."
+  echo "Audio (PipeWire) enabled."
 fi
 echo
 
 # --- 6. BLUETOOTH & SYSTEM PORTS ---
-if ask_confirm "Quieres instalar y habilitar bluetooth y herramientas de puertos (usbutils, udisks2)?"; then
-  echo "Instalando paquetes..."
+if ask_confirm "Do you want to install and enable Bluetooth and port utilities (usbutils, udisks2)?"; then
+  echo "Installing packages..."
   sudo pacman -S --needed --noconfirm bluez bluez-utils usbutils udisks2
-  echo "Habilitando servicio de Bluetooth..."
+  echo "Enabling Bluetooth service..."
   sudo systemctl enable bluetooth
-  echo "Bluetooth habilitado."
+  echo "Bluetooth enabled."
 fi
 echo
 
 # --- 7. SECRET AGENT & AUTHENTICATION ---
-if ask_confirm "Quieres instalar gnome-keyring y hyprpolkitagent para el manejo de credenciales y autenticación?"; then
-  echo "Instalando keyring y polkit agent..."
+if ask_confirm "Do you want to install gnome-keyring and hyprpolkitagent for credential and authentication management?"; then
+  echo "Installing keyring and polkit agent..."
   sudo pacman -S --needed --noconfirm gnome-keyring hyprpolkitagent
-  echo "Habilitando servicios a nivel de usuario..."
+  echo "Enabling user-level services..."
   sudo -u "$REAL_USER" systemctl --user enable gnome-keyring-daemon.service
   sudo -u "$REAL_USER" systemctl --user enable --now hyprpolkitagent.service
-  echo "Keyring y Polkit configurados."
+  echo "Keyring and Polkit configured."
 fi
 echo
 
 # --- 8. DETECT OR INSTALL AUR HELPER (paru/yay) ---
-echo "Buscando helper de AUR (paru o yay)..."
+echo "Searching for AUR helper (paru or yay)..."
 AUR_HELPER=""
 if command -v paru &> /dev/null; then
   AUR_HELPER="paru"
@@ -128,12 +130,12 @@ elif command -v yay &> /dev/null; then
 fi
 
 if [ -z "$AUR_HELPER" ]; then
-  echo "No se detectó paru ni yay."
-  echo "Por favor selecciona cuál deseas instalar:"
-  select helper_choice in "paru" "yay" "Ninguno/Cancelar"; do
+  echo "No paru or yay helper detected."
+  echo "Please select which helper you want to install:"
+  select helper_choice in "paru" "yay" "None/Cancel"; do
     case $helper_choice in
       paru)
-        echo "Instalando Paru desde AUR..."
+        echo "Installing Paru from AUR..."
         sudo -u "$REAL_USER" bash -c '
           cd /tmp
           rm -rf paru
@@ -145,7 +147,7 @@ if [ -z "$AUR_HELPER" ]; then
         break
         ;;
       yay)
-        echo "Instalando Yay desde AUR..."
+        echo "Installing Yay from AUR..."
         sudo -u "$REAL_USER" bash -c '
           cd /tmp
           rm -rf yay
@@ -157,108 +159,135 @@ if [ -z "$AUR_HELPER" ]; then
         break
         ;;
       *)
-        echo "Instalación de helper AUR omitida."
+        echo "AUR helper installation skipped."
         break
         ;;
     esac
   done
 else
-  echo "Se detectó '$AUR_HELPER' como helper de AUR."
+  echo "Detected '$AUR_HELPER' as your AUR helper."
 fi
 echo
 
 # --- 9. INSTALL AUR PACKAGES ---
 if [ -n "$AUR_HELPER" ]; then
-  if ask_confirm "Quieres instalar los paquetes de AUR necesarios usando $AUR_HELPER?"; then
-    echo "Instalando paquetes de AUR (incluyendo wlogout, xdg-desktop-portal-termfilechooser, rofi-wayland, matugen-bin, awww, rmpc-git)..."
-    # Instalamos los paquetes específicos de AUR para evitar fallos de pacman
-    sudo -u "$REAL_USER" $AUR_HELPER -S --needed --noconfirm wlogout xdg-desktop-portal-termfilechooser rofi-wayland matugen-bin awww rmpc-git
+  if ask_confirm "Do you want to install required AUR packages using $AUR_HELPER?"; then
+    echo "Installing AUR packages (wlogout, xdg-desktop-portal-termfilechooser)..."
+    sudo -u "$REAL_USER" $AUR_HELPER -S --needed --noconfirm wlogout xdg-desktop-portal-termfilechooser
   fi
 else
-  echo "Advertencia: Sin un helper de AUR, algunos componentes clave como wlogout, matugen y rmpc no se podrán instalar automáticamente."
+  echo "Warning: Without an AUR helper, some key components like wlogout and xdg-desktop-portal-termfilechooser cannot be installed automatically."
 fi
 echo
 
 # --- 10. INSTALL PACMAN CORE PACKAGES ---
-if ask_confirm "Quieres instalar los paquetes core y utilidades oficiales desde Pacman?"; then
-  echo "Instalando paquetes core..."
-  sudo pacman -S --needed --noconfirm hyprland waybar mako foot fish hyprlock hypridle hyprsunset brightnessctl playerctl power-profiles-daemon wl-clipboard cliphist grim slurp satty wf-recorder fastfetch btop imagemagick bash-completion gedit mpd
+if ask_confirm "Do you want to install the core packages and official utilities from Pacman?"; then
+  echo "Installing core packages..."
+  sudo pacman -S --needed --noconfirm hyprland waybar mako foot fish hyprlock hypridle hyprsunset brightnessctl playerctl power-profiles-daemon wl-clipboard cliphist grim slurp satty wf-recorder fastfetch btop imagemagick bash-completion gedit rofi-wayland matugen mpd awww rmpc
 fi
 echo
 
 # --- 11. DEPLOY USER CONFIGURATIONS ---
-if ask_confirm "Quieres desplegar las configuraciones (.config, .bashrc, .inputrc, Pictures) a tu usuario?"; then
-  echo "Creando directorios y copiando configuraciones..."
+if ask_confirm "Do you want to deploy the user configurations (.config, .bashrc, .inputrc) to your home directory?"; then
+  echo "Creating directories and copying configurations..."
   sudo -u "$REAL_USER" mkdir -p "$REAL_HOME/.config"
   
-  # Copiar carpetas config
+  # Copy config folders
   sudo -u "$REAL_USER" cp -r .config/* "$REAL_HOME/.config/"
   
-  # Copiar archivos root home
+  # Copy root home files
   sudo -u "$REAL_USER" cp .bashrc "$REAL_HOME/"
   sudo -u "$REAL_USER" cp .inputrc "$REAL_HOME/"
   
-  # Copiar Wallpapers
-  sudo -u "$REAL_USER" cp -r Pictures "$REAL_HOME/"
-  
-  # Aplicar sustitución de usuario dinámico en los archivos de configuración copiados
-  echo "Actualizando rutas de usuario en configuraciones de usuario..."
+  # Apply dynamic username substitutions in copied configurations
+  echo "Updating user paths in configurations..."
   sed -i "s|/home/richard|/home/$REAL_USER|g" "$REAL_HOME/.config/gtk-3.0/bookmarks"
   sed -i "s|/home/richard|/home/$REAL_USER|g" "$REAL_HOME/.config/xdg-desktop-portal-termfilechooser/config"
   
-  # Inicializar la paleta de Matugen y el enlace del wallpaper
-  FIRST_WALL=$(find "$REAL_HOME/Pictures/Wallpapers" -type f \( -name "*.jpg" -o -name "*.png" -o -name "*.jpeg" \) 2>/dev/null | head -n 1)
-  if [ -n "$FIRST_WALL" ] && command -v matugen &> /dev/null; then
-    echo "Inicializando paleta de Matugen con el wallpaper: $FIRST_WALL..."
-    sudo -u "$REAL_USER" mkdir -p "$REAL_HOME/.config/hypr"
-    sudo -u "$REAL_USER" ln -sf "$FIRST_WALL" "$REAL_HOME/.config/hypr/current_wallpaper"
-    sudo -u "$REAL_USER" matugen image "$FIRST_WALL"
-  fi
-  
-  echo "Configuraciones copiadas y personalizadas para el usuario $REAL_USER."
+  echo "Configurations copied and customized for user $REAL_USER."
 fi
 echo
 
-# --- 12. MUSIC PLAYER SETUP (MPD & RMPC) ---
-if ask_confirm "Quieres configurar e inicializar MPD y RMPC como reproductores de música?"; then
-  echo "Creando directorios locales de MPD..."
+# --- 12. WALLPAPERS SETUP ---
+if ask_confirm "Do you want to copy the Wallpapers from the repository to your user pictures folder (~/Pictures/Wallpapers)?"; then
+  if [ ! -d "$DIR/Pictures/Wallpapers" ]; then
+    echo "Wallpapers are not downloaded locally (sparse-checkout active)."
+    if ask_confirm "Do you want to download the Wallpapers from GitHub now?"; then
+      echo "Downloading Wallpapers from GitHub..."
+      # Use git to add Pictures to sparse checkout as the real user
+      sudo -u "$REAL_USER" git -C "$DIR" sparse-checkout add Pictures || echo "Error downloading Wallpapers."
+    fi
+  fi
+
+  if [ -d "$DIR/Pictures/Wallpapers" ]; then
+    echo "Copying Wallpapers to user pictures directory..."
+    sudo -u "$REAL_USER" mkdir -p "$REAL_HOME/Pictures"
+    sudo -u "$REAL_USER" cp -r "$DIR/Pictures/Wallpapers" "$REAL_HOME/Pictures/"
+    
+    # Initialize Matugen palette and wallpaper symlink
+    FIRST_WALL=$(find "$REAL_HOME/Pictures/Wallpapers" -type f \( -name "*.jpg" -o -name "*.png" -o -name "*.jpeg" \) 2>/dev/null | head -n 1)
+    if [ -n "$FIRST_WALL" ] && command -v matugen &> /dev/null; then
+      echo "Initializing Matugen palette with wallpaper: $FIRST_WALL..."
+      sudo -u "$REAL_USER" mkdir -p "$REAL_HOME/.config/hypr"
+      sudo -u "$REAL_USER" ln -sf "$FIRST_WALL" "$REAL_HOME/.config/hypr/current_wallpaper"
+      sudo -u "$REAL_USER" matugen image "$FIRST_WALL"
+    fi
+    echo "Wallpapers copied and Matugen initialized successfully."
+  else
+    echo "Skipping wallpaper setup as they are not available."
+  fi
+fi
+echo
+
+# --- 13. MUSIC PLAYER SETUP (MPD & RMPC) ---
+if ask_confirm "Do you want to configure and initialize MPD and RMPC as your music players?"; then
+  echo "Creating local MPD directories..."
   sudo -u "$REAL_USER" mkdir -p "$REAL_HOME/.local/share/mpd/playlists"
   sudo -u "$REAL_USER" touch "$REAL_HOME/.local/share/mpd/database"
   
-  echo "Habilitando servicio MPD a nivel de usuario..."
+  echo "Enabling user-level MPD systemd service..."
   sudo -u "$REAL_USER" systemctl --user enable --now mpd.service
-  echo "MPD configurado correctamente."
+  echo "MPD and RMPC configured successfully."
 fi
 echo
 
-# --- 13. AUTOMATIC POWER PROFILES ---
-if ask_confirm "Quieres instalar la regla de Udev para el cambio automático de perfiles de energía (batería/corriente)?"; then
-  echo "Configurando regla de Udev de energía..."
+# --- 14. AUTOMATIC POWER PROFILES ---
+if ask_confirm "Do you want to install the Udev rule for automatic power profile switching (battery/AC)?"; then
+  echo "Configuring power profile Udev rule..."
   REAL_UID=$(id -u "$REAL_USER")
   sed -e "s/-u richard/-u $REAL_USER/g" -e "s/run\/user\/1000/run\/user\/$REAL_UID/g" Root_Configs/etc/udev/rules.d/99-power-profile.rules > /tmp/99-power-profile.rules
   sudo cp /tmp/99-power-profile.rules /etc/udev/rules.d/99-power-profile.rules
   rm -f /tmp/99-power-profile.rules
   
-  echo "Recargando reglas de udev..."
+  echo "Reloading udev rules..."
   sudo udevadm control --reload-rules && sudo udevadm trigger
-  echo "Reglas de energía instaladas."
+  echo "Power profile rules installed."
 fi
 echo
 
-# --- 14. COMPILING RELOAD AND REBOOT ---
-echo "Recargando configuraciones de Hyprland..."
+# --- 15. CLEANUP INSTALLATION DIRECTORY ---
+if ask_confirm "Do you want to delete the cloned repository directory ($DIR) to keep the system clean?"; then
+  echo "Cleaning up installation files..."
+  cd "$REAL_HOME"
+  rm -rf "$DIR"
+  echo "Installation directory removed successfully!"
+fi
+echo
+
+# --- 16. COMPILING RELOAD AND REBOOT ---
+echo "Reloading Hyprland configuration..."
 if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
   sudo -u "$REAL_USER" hyprctl reload || true
 fi
 
 echo "========================================="
-echo "  ¡Instalación completada con éxito!     "
+echo "  Installation Completed Successfully!   "
 echo "========================================="
 echo
 
-if ask_confirm "Se recomienda reiniciar el sistema para aplicar todos los cambios. ¿Quieres reiniciar ahora?"; then
-  echo "Reiniciando el sistema..."
+if ask_confirm "A system reboot is highly recommended to apply all changes. Reboot now?"; then
+  echo "Rebooting system..."
   sudo reboot
 else
-  echo "Instalación terminada. Por favor reinicia tu sistema manualmente más tarde."
+  echo "Installation finished. Please reboot your system manually later."
 fi

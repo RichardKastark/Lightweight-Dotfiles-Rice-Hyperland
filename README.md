@@ -82,19 +82,25 @@ This rice offers two installation methods: an automated script that configures e
 
 The easiest way to install this rice is to run the interactive `install.sh` script. It will ask for confirmation before modifying components, back up your current configurations, install pacman and AUR dependencies (supporting both `paru` and `yay`), copy all dotfiles, and dynamically substitute hardcoded usernames and paths to match your local profile.
 
-To run the automatic installer, simply clone this repository and execute the script:
+#### Fast Clone (Excluding Wallpapers)
+If you want to avoid downloading the heavy wallpapers folder and make the initial clone instant, you can use Git's **sparse-checkout** to exclude the `Pictures/` directory. The installer will ask you if you want to download them on-the-fly later:
 
 ```bash
-# Clone this repository
-git clone https://github.com/RichardKastark/Lightweight-Dotfiles-Rice-Hyperland.git
+# Clone without checkout (fast index transfer)
+git clone --filter=blob:none --no-checkout https://github.com/RichardKastark/Lightweight-Dotfiles-Rice-Hyperland.git
 cd Lightweight-Dotfiles-Rice-Hyperland
 
-# Make the installer executable (if it isn't already)
-chmod +x install.sh
+# Initialize sparse-checkout and exclude Pictures
+git sparse-checkout init --cone
+git sparse-checkout set '/*' '!/Pictures/'
+git checkout main
 
-# Run the installer (it will prompt for sudo internally when needed)
+# Make the installer executable and run
+chmod +x install.sh
 ./install.sh
 ```
+
+*(Alternatively, you can do a full clone using: `git clone https://github.com/RichardKastark/Lightweight-Dotfiles-Rice-Hyperland.git`)*
 
 ---
 
@@ -106,14 +112,14 @@ If you prefer to configure the system step-by-step, follow these instructions:
 Ensure you have a working base Arch Linux installation with Wayland and your preferred graphics drivers installed.
 
 #### Step 2: Install Repository Packages
-Install the core packages and utilities (including **gedit** as the default editor):
+Install the core packages and utilities (including **gedit**, **rofi-wayland**, **matugen**, **mpd**, **awww**, and **rmpc** from official repositories):
 ```bash
-sudo pacman -S hyprland waybar mako foot fish greetd greetd-tuigreet hyprlock hypridle hyprsunset brightnessctl playerctl power-profiles-daemon networkmanager bluez bluez-utils usbutils udisks2 wl-clipboard cliphist grim slurp satty wf-recorder fastfetch btop imagemagick bash-completion gedit
+sudo pacman -S hyprland waybar mako foot fish greetd greetd-tuigreet hyprlock hypridle hyprsunset brightnessctl playerctl power-profiles-daemon networkmanager bluez bluez-utils usbutils udisks2 wl-clipboard cliphist grim slurp satty wf-recorder fastfetch btop imagemagick bash-completion gedit rofi-wayland matugen mpd awww rmpc
 ```
 
-Install AUR packages (including the **MPD** server and the **RMPC** client) using your favorite AUR helper (e.g., `paru`):
+Install AUR packages using your favorite AUR helper (e.g., `paru`):
 ```bash
-paru -S rofi-wayland wlogout xdg-desktop-portal-termfilechooser matugen-bin awww rmpc-git mpd
+paru -S wlogout xdg-desktop-portal-termfilechooser
 ```
 
 #### Step 3: Deploy Home Dotfiles

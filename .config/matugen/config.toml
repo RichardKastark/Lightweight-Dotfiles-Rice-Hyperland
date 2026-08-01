@@ -62,11 +62,11 @@ output_path = '~/.config/yazi/theme.toml'
 input_path = '~/.config/matugen/templates/kitty-colors.conf'
 output_path = '~/.config/kitty/colors.conf'
 
-# User apps configs themes
-
 [templates.rmpc]
 input_path = '~/.config/matugen/templates/rmpc-theme.ron'
 output_path = '~/.config/rmpc/theme.ron'
+
+# User apps config themes
 
 [templates.nvim]
 input_path = '~/.config/matugen/templates/nvim-colors.lua'

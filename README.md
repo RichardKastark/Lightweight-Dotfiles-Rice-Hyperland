@@ -15,10 +15,13 @@ A highly optimized, ultra-lightweight tiling window manager environment built on
 ---
 
 ## 1. Philosophy
-*   **Minimal RAM Consumption:** Consumes only **~320 MB of RAM** at idle for the entire graphical user interface, keeping the overall system idle usage well under your target threshold of 1.0 - 1.2 GB.
-*   **Centralized Dynamic Color Palette:** Powered by **Matugen** (Material Design 3 color generator). When you change your wallpaper, the colors of your terminal, status bar, app launcher, notification daemon, Neovim, and widgets update automatically to match.
-*   **KISS & Modularity:** No overly complicated or intertwined bash scripts. Every configuration file is clean, modular, and easy to read, modify, or swap out.
-*   **Daemon Efficiency:** We avoid CPU-draining loops. For example, battery monitoring is run via a systemd timer rather than a persistent background loop, waking up periodically to do its check and then exiting.
+*   **Minimal RAM Consumption:** Extremely lightweight. Consumes only **~320 MB of RAM** at idle for the entire graphical user interface, keeping the overall system idle usage well under the **1.0 - 1.2 GB** threshold. Perfect for laptops to preserve battery life and hardware longevity.
+*   **Centralized Dynamic Color Palette:** Powered by **Matugen** (Material Design 3 color generator). Setting a wallpaper automatically generates and updates the colors of your terminal (foot, kitty), status bar (waybar), app launcher (rofi), notification daemon (mako), Neovim, widgets (wlogout), audio (cava), and lockscreen on-the-fly.
+*   **KISS (Keep It Simple, Stupid):** No bloated, heavy graphical desktop environment packages. Configurations are clean, straightforward, and minimal. We use visual elements that serve an actual utility rather than pure decoration.
+*   **Daemon & Process Efficiency:** Minimal persistent background daemons. We avoid CPU-intensive loops. For instance, battery checks are performed periodically via user systemd timers rather than looping scripts.
+*   **Modular Architecture:** You can easily swap components (like terminals, editors, launchers) to your taste. Configurations are not tightly coupled, avoiding complex script spaghetti.
+    *   *Note:* **Waybar** and **wlogout** are the only relatively complex parts of this rice.
+    *   *Maintenance:* Clean and straightforward configuration files make it trivial to maintain, adapt, and migrate to newer package versions (easily done with the help of AI).
 
 ---
 
@@ -51,6 +54,13 @@ Here is the exact software stack used to build this minimal desktop environment:
 | **`wf-recorder`** | High-performance screen recorder supporting system audio and microphone. |
 | **`fastfetch` & `btop`** | Terminal-based system info display and system resources monitor. |
 
+### Helper & Decorative CLI Utilities
+*   **`pamixer`**: CLI audio mixer used by volume scripts.
+*   **`libnotify`**: Notification utility used by battery, wifi, and bluetooth scripts (provides `notify-send`).
+*   **`xdg-desktop-portal`** (+ **`-hyprland`**, **`-gtk`**, **`-termfilechooser`**): XDG portals managing screen sharing, GTK settings compatibility, and terminal file dialogs.
+*   **`pipes.sh`**, **`tty-clock`**, **`unimatrix`**: Lightweight terminal visualizers for customization and aesthetic purposes (installed from AUR).
+*   **Yazi Previews Suite**: `ffmpeg` (videos), `jq` (JSON files), `fd` & `ripgrep` (searching), `fzf` (fuzzy navigation), `poppler` (PDF support), and `xsel` (X11 clipboard) for advanced preview utilities.
+
 ---
 
 ## 3. Configuration Architecture
@@ -71,6 +81,13 @@ Change this string to whatever terminal or GUI text editor you prefer (e.g. `"fo
 
 ### File Associations & Default Editor (gedit)
 This rice includes `~/.config/mimeapps.list` to configure default file associations. By default, plain text files, markdown documents, and other code extensions are mapped to launch with **gedit** (`org.gnome.gedit.desktop`) to provide a clean and straightforward GUI text editing experience.
+
+### Systemd User Services (Waybar)
+This rice manages Waybar using a systemd user service instead of traditional compositor startup binds. The service configuration is deployed at `.config/systemd/user/waybar.service` and is enabled for your user via:
+```bash
+systemctl --user enable waybar.service
+```
+This is handled automatically by the `install.sh` script.
 
 ---
 
@@ -104,14 +121,14 @@ If you prefer to configure the system step-by-step, follow these instructions:
 Ensure you have a working base Arch Linux installation with Wayland and your preferred graphics drivers installed.
 
 #### Step 2: Install Repository Packages
-Install the core packages and utilities (including **gedit**, **rofi-wayland**, **matugen**, **mpd**, **awww**, and **rmpc** from official repositories):
+Install the core packages and utilities (including **gedit**, **rofi-wayland**, **matugen**, **mpd**, **awww**, **rmpc**, sound, and portal tools from official repositories):
 ```bash
-sudo pacman -S hyprland waybar mako foot fish greetd greetd-tuigreet hyprlock hypridle hyprsunset brightnessctl playerctl power-profiles-daemon networkmanager bluez bluez-utils usbutils udisks2 wl-clipboard cliphist grim slurp satty wf-recorder fastfetch btop imagemagick bash-completion gedit rofi-wayland matugen mpd awww rmpc
+sudo pacman -S hyprland waybar mako foot fish greetd greetd-tuigreet hyprlock hypridle hyprsunset brightnessctl playerctl power-profiles-daemon networkmanager bluez bluez-utils usbutils udisks2 wl-clipboard cliphist grim slurp satty wf-recorder fastfetch btop imagemagick bash-completion gedit rofi-wayland matugen mpd awww rmpc pamixer libnotify xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk ffmpeg jq fd ripgrep fzf poppler xsel wob cava
 ```
 
 Install AUR packages using your favorite AUR helper (e.g., `paru`):
 ```bash
-paru -S wlogout xdg-desktop-portal-termfilechooser
+paru -S wlogout xdg-desktop-portal-termfilechooser pipes.sh tty-clock unimatrix
 ```
 
 #### Step 3: Deploy Home Dotfiles
@@ -128,6 +145,9 @@ cp -r .config/* ~/.config/
 # Copy home configuration files
 cp .bashrc ~/
 cp .inputrc ~/
+
+# Enable Waybar systemd user service
+systemctl --user enable --now waybar.service
 ```
 
 *Note: If you are not using the automatic installer, you must manually edit `/home/richard` references in `~/.config/gtk-3.0/bookmarks` and `~/.config/xdg-desktop-portal-termfilechooser/config` to match your own username. You will also need to manually clone your wallpapers repository to `~/Pictures/Wallpapers`.*

@@ -172,18 +172,18 @@ echo
 # --- 9. INSTALL AUR PACKAGES ---
 if [ -n "$AUR_HELPER" ]; then
   if ask_confirm "Do you want to install required AUR packages using $AUR_HELPER?"; then
-    echo "Installing AUR packages (wlogout, xdg-desktop-portal-termfilechooser)..."
-    sudo -u "$REAL_USER" $AUR_HELPER -S --needed --noconfirm wlogout xdg-desktop-portal-termfilechooser
+    echo "Installing AUR packages (wlogout, xdg-desktop-portal-termfilechooser, pipes.sh, tty-clock, unimatrix)..."
+    sudo -u "$REAL_USER" $AUR_HELPER -S --needed --noconfirm wlogout xdg-desktop-portal-termfilechooser pipes.sh tty-clock unimatrix
   fi
 else
-  echo "Warning: Without an AUR helper, some key components like wlogout and xdg-desktop-portal-termfilechooser cannot be installed automatically."
+  echo "Warning: Without an AUR helper, some key components like wlogout, xdg-desktop-portal-termfilechooser, and CLI decoration tools cannot be installed automatically."
 fi
 echo
 
 # --- 10. INSTALL PACMAN CORE PACKAGES ---
 if ask_confirm "Do you want to install the core packages and official utilities from Pacman?"; then
   echo "Installing core packages..."
-  sudo pacman -S --needed --noconfirm hyprland waybar mako foot fish hyprlock hypridle hyprsunset brightnessctl playerctl power-profiles-daemon wl-clipboard cliphist grim slurp satty wf-recorder fastfetch btop imagemagick bash-completion gedit rofi-wayland matugen mpd awww rmpc
+  sudo pacman -S --needed --noconfirm hyprland waybar mako foot fish hyprlock hypridle hyprsunset brightnessctl playerctl power-profiles-daemon wl-clipboard cliphist grim slurp satty wf-recorder fastfetch btop imagemagick bash-completion gedit rofi-wayland matugen mpd awww rmpc pamixer libnotify xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk ffmpeg jq fd ripgrep fzf poppler xsel wob cava
 fi
 echo
 
@@ -203,6 +203,12 @@ if ask_confirm "Do you want to deploy the user configurations (.config, .bashrc,
   echo "Updating user paths in configurations..."
   sed -i "s|/home/richard|/home/$REAL_USER|g" "$REAL_HOME/.config/gtk-3.0/bookmarks"
   sed -i "s|/home/richard|/home/$REAL_USER|g" "$REAL_HOME/.config/xdg-desktop-portal-termfilechooser/config"
+  
+  # Enable Waybar systemd user service
+  if [ -f "$REAL_HOME/.config/systemd/user/waybar.service" ]; then
+    echo "Enabling Waybar systemd user service..."
+    sudo -u "$REAL_USER" systemctl --user enable waybar.service || echo "Warning: Failed to enable waybar.service"
+  fi
   
   echo "Configurations copied and customized for user $REAL_USER."
 fi

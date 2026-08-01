@@ -80,27 +80,19 @@ This rice offers two installation methods: an automated script that configures e
 
 ### Option A: Automatic Installation (Recommended)
 
-The easiest way to install this rice is to run the interactive `install.sh` script. It will ask for confirmation before modifying components, back up your current configurations, install pacman and AUR dependencies (supporting both `paru` and `yay`), copy all dotfiles, and dynamically substitute hardcoded usernames and paths to match your local profile.
+The easiest way to install this rice is to run the interactive `install.sh` script. It will ask for confirmation before modifying components, back up your current configurations, install pacman and AUR dependencies (supporting both `paru` and `yay`), copy all dotfiles, and dynamically substitute hardcoded usernames and paths to match your local profile. It will also ask if you want to automatically download and configure the wallpapers from its dedicated repository on GitHub.
 
-#### Fast Clone (Excluding Wallpapers)
-If you want to avoid downloading the heavy wallpapers folder and make the initial clone instant, you can use Git's **sparse-checkout** to exclude the `Pictures/` directory. The installer will ask you if you want to download them on-the-fly later:
+To run the automatic installer, simply clone this repository and execute the script:
 
 ```bash
-# Clone without checkout (fast index transfer)
-git clone --filter=blob:none --no-checkout https://github.com/RichardKastark/Lightweight-Dotfiles-Rice-Hyperland.git
+# Clone this repository (since wallpapers are in a separate repo, this clone is extremely lightweight and fast)
+git clone https://github.com/RichardKastark/Lightweight-Dotfiles-Rice-Hyperland.git
 cd Lightweight-Dotfiles-Rice-Hyperland
 
-# Initialize sparse-checkout and exclude Pictures
-git sparse-checkout init --cone
-git sparse-checkout set '/*' '!/Pictures/'
-git checkout main
-
-# Make the installer executable and run
+# Make the installer executable and run it
 chmod +x install.sh
 ./install.sh
 ```
-
-*(Alternatively, you can do a full clone using: `git clone https://github.com/RichardKastark/Lightweight-Dotfiles-Rice-Hyperland.git`)*
 
 ---
 
@@ -136,12 +128,9 @@ cp -r .config/* ~/.config/
 # Copy home configuration files
 cp .bashrc ~/
 cp .inputrc ~/
-
-# Copy Wallpapers directory
-cp -r Pictures ~/
 ```
 
-*Note: If you are not using the automatic installer, you must manually edit `/home/richard` references in `~/.config/gtk-3.0/bookmarks` and `~/.config/xdg-desktop-portal-termfilechooser/config` to match your own username.*
+*Note: If you are not using the automatic installer, you must manually edit `/home/richard` references in `~/.config/gtk-3.0/bookmarks` and `~/.config/xdg-desktop-portal-termfilechooser/config` to match your own username. You will also need to manually clone your wallpapers repository to `~/Pictures/Wallpapers`.*
 
 #### Step 4: Music Player Setup (MPD & RMPC)
 This rice integrates **MPD (Music Player Daemon)** as the background music server and **RMPC** as the frontend terminal client. Follow these steps to configure them:

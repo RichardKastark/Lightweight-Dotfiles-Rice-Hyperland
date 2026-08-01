@@ -209,21 +209,13 @@ fi
 echo
 
 # --- 12. WALLPAPERS SETUP ---
-if ask_confirm "Do you want to copy the Wallpapers from the repository to your user pictures folder (~/Pictures/Wallpapers)?"; then
-  if [ ! -d "$DIR/Pictures/Wallpapers" ]; then
-    echo "Wallpapers are not downloaded locally (sparse-checkout active)."
-    if ask_confirm "Do you want to download the Wallpapers from GitHub now?"; then
-      echo "Downloading Wallpapers from GitHub..."
-      # Use git to add Pictures to sparse checkout as the real user
-      sudo -u "$REAL_USER" git -C "$DIR" sparse-checkout add Pictures || echo "Error downloading Wallpapers."
-    fi
-  fi
-
-  if [ -d "$DIR/Pictures/Wallpapers" ]; then
-    echo "Copying Wallpapers to user pictures directory..."
-    sudo -u "$REAL_USER" mkdir -p "$REAL_HOME/Pictures"
-    sudo -u "$REAL_USER" cp -r "$DIR/Pictures/Wallpapers" "$REAL_HOME/Pictures/"
-    
+if ask_confirm "Do you want to download and install the Wallpapers pack from GitHub (~/Pictures/Wallpapers)?"; then
+  echo "Downloading wallpapers repository..."
+  sudo -u "$REAL_USER" mkdir -p "$REAL_HOME/Pictures"
+  
+  # Clone the dedicated wallpapers repository directly to the user's Pictures folder
+  sudo -u "$REAL_USER" rm -rf "$REAL_HOME/Pictures/Wallpapers"
+  if sudo -u "$REAL_USER" git clone --depth 1 "https://github.com/RichardKastark/Arch_Wallpapers.git" "$REAL_HOME/Pictures/Wallpapers"; then
     # Initialize Matugen palette and wallpaper symlink
     FIRST_WALL=$(find "$REAL_HOME/Pictures/Wallpapers" -type f \( -name "*.jpg" -o -name "*.png" -o -name "*.jpeg" \) 2>/dev/null | head -n 1)
     if [ -n "$FIRST_WALL" ] && command -v matugen &> /dev/null; then
@@ -232,9 +224,10 @@ if ask_confirm "Do you want to copy the Wallpapers from the repository to your u
       sudo -u "$REAL_USER" ln -sf "$FIRST_WALL" "$REAL_HOME/.config/hypr/current_wallpaper"
       sudo -u "$REAL_USER" matugen image "$FIRST_WALL"
     fi
-    echo "Wallpapers copied and Matugen initialized successfully."
+    echo "Wallpapers downloaded and Matugen initialized successfully."
   else
-    echo "Skipping wallpaper setup as they are not available."
+    echo "Warning: Failed to clone Wallpapers repository from GitHub."
+    echo "Make sure the repository exists and is public, or check your connection."
   fi
 fi
 echo

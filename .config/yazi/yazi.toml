@@ -1,39 +1,129 @@
 [opener]
-wps = [
-    { run = 'flatpak run com.wps.Office %s', desc = "WPS Office", orphan = true },
+# Editores de texto e IDEs
+edit = [
+    { run = 'gedit %s', desc = "Gedit", orphan = true },
+    { run = 'nvim %s', desc = "Neovim", block = true },
+    { run = 'foot -e nvim %s', desc = "Neovim (New window)", orphan = true },
+    { run = 'code %s', desc = "Visual Studio Code", orphan = true },
 ]
+
 gedit = [
     { run = 'gedit %s', desc = "Gedit", orphan = true },
 ]
+
 nvim = [
-    { run = 'foot -e nvim %s', desc = "Neovim", block = true },
+    { run = 'nvim %s', desc = "Neovim", block = true },
+    { run = 'foot -e nvim %s', desc = "Neovim (New window)", orphan = true },
 ]
+
+code = [
+    { run = 'code %s', desc = "Visual Studio Code", orphan = true },
+]
+
+positron = [
+    { run = 'positron %s', desc = "Positron IDE", orphan = true },
+]
+
+rstudio = [
+    { run = 'rstudio %s', desc = "RStudio", orphan = true },
+]
+
+# Documentos y Oficina
+office = [
+    { run = 'libreoffice %s', desc = "LibreOffice", orphan = true },
+]
+
+pdf = [
+    { run = 'masterpdfeditor5 %s', desc = "Master PDF Editor", orphan = true },
+    { run = 'google-chrome-stable %s', desc = "Google Chrome (PDF)", orphan = true },
+    { run = 'zotero %s', desc = "Zotero", orphan = true },
+    { run = 'calibre %s', desc = "Calibre", orphan = true },
+]
+
+epub = [
+    { run = 'ebook-viewer %s', desc = "Calibre Reader", orphan = true },
+    { run = 'calibre %s', desc = "Calibre Library", orphan = true },
+]
+
+browser = [
+    { run = 'google-chrome-stable %s', desc = "Google Chrome", orphan = true },
+]
+
+obsidian = [
+    { run = 'obsidian %s', desc = "Obsidian", orphan = true },
+]
+
+# Multimedia
 mpv = [
-    { run = 'mpv %s', desc = "mpv", orphan = true },
+    { run = 'mpv --force-window %s', desc = "mpv", orphan = true },
 ]
-geeqie = [
-    { run = 'flatpak run org.geeqie.Geeqie %s', desc = "Geeqie", orphan = true },
+
+mkvtoolnix = [
+    { run = 'mkvtoolnix-gui %s', desc = "MKVToolNix GUI", orphan = true },
 ]
-brave = [
-    { run = 'flatpak run com.brave.Browser %s', desc = "Brave", orphan = true },
+
+picard = [
+    { run = 'picard %s', desc = "MusicBrainz Picard", orphan = true },
 ]
-chrome = [
-    { run = 'flatpak run com.google.Chrome %s', desc = "Chrome", orphan = true },
+
+gthumb = [
+    { run = 'gthumb %s', desc = "gThumb", orphan = true },
 ]
-okular = [
-    { run = 'flatpak run org.kde.okular %s', desc = "Okular", orphan = true },
+
+satty = [
+    { run = 'satty --filename %s1', desc = "Satty (Annotate)", orphan = true },
+]
+
+# Descompresión (intacto)
+extract = [
+    { run = 'ya pub extract --list %s', desc = "Extract here" },
 ]
 
 [open]
 prepend_rules = [
-    { url = "*.pdf",  use = ["okular", "wps", "brave", "chrome"] },
-    { url = "*.pptx", use = ["wps"] },
-    { url = "*.ppt",  use = ["wps"] },
-    { url = "*.xlsx", use = ["wps"] },
-    { url = "*.xls",  use = ["wps"] },
-    { url = "*.docx", use = ["wps"] },
-    { url = "*.doc",  use = ["wps"] },
-    { mime = "text/*",  use = ["nvim", "gedit"] },
-    { mime = "video/*", use = ["mpv"] },
-    { mime = "image/*", use = ["geeqie"] },
+    # Documentos PDF
+    { mime = "application/pdf", use = ["pdf", "browser", "epub", "office"] },
+    { url = "*.pdf",            use = ["pdf", "browser", "epub", "office"] },
+
+    # Documentos Office / LibreOffice / Tablas
+    { url = "*.{pptx,ppt,odp}", use = ["office"] },
+    { url = "*.{xlsx,xls,ods}", use = ["office", "positron"] },
+    { url = "*.{docx,doc,odt,rtf}", use = ["office"] },
+    { url = "*.{csv,tsv}",      use = ["office", "positron", "gedit", "nvim", "code"] },
+
+    # Libros / Ebooks
+    { url = "*.{epub,mobi,azw3,fb2}", use = ["epub", "pdf"] },
+    { url = "*.{cbr,cbz}",            use = ["epub", "pdf"] },
+
+    # Data Science / R / Python / Notebooks
+    { url = "*.{R,r,Rmd,rmd,Rproj}", use = ["rstudio", "positron", "nvim", "code", "gedit"] },
+    { url = "*.{py,ipynb}",          use = ["positron", "code", "nvim", "gedit"] },
+
+    # Markdown
+    { url = "*.md", use = ["gedit", "nvim", "code", "obsidian"] },
+
+    # Web / HTML
+    { url = "*.{html,htm,xhtml}", use = ["browser", "code", "gedit", "nvim"] },
+
+    # Texto y Código general
+    { mime = "text/*", use = ["gedit", "nvim", "code"] },
+    { mime = "application/{json,ndjson,javascript,toml,yaml,x-yaml,xml,x-sh,x-shellscript}", use = ["gedit", "nvim", "code"] },
+    { mime = "inode/empty", use = ["gedit", "nvim", "code"] },
+
+    # Imágenes / Videos / Audio
+    { url = "*.mkv",    use = ["mpv", "mkvtoolnix"] },
+    { mime = "video/*", use = ["mpv", "mkvtoolnix"] },
+    { mime = "audio/*", use = ["mpv", "picard"] },
+    { mime = "image/*", use = ["gthumb", "satty", "browser"] },
+
+    # Archivos comprimidos (intacto)
+    { mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", use = ["extract"] },
+    { url = "*.zip",    use = ["extract"] },
+    { url = "*.tar*",   use = ["extract"] },
+    { url = "*.7z",     use = ["extract"] },
+    { url = "*.rar",    use = ["extract"] },
+    { url = "*.gz",     use = ["extract"] },
+    { url = "*.xz",     use = ["extract"] },
+    { url = "*.zst",    use = ["extract"] },
+    { url = "*.bz2",    use = ["extract"] },
 ]

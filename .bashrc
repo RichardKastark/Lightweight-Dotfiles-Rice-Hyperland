@@ -13,9 +13,9 @@ alias grep='grep --color=auto'
 alias diff='diff --color=auto'
 alias ll='ls -lah'
 
-# Load advanced autocompletion if bash-completion package is installed
-if [[ -r "/usr/share/bash-completion/bash_completion" ]]; then
-    . "/usr/share/bash-completion/bash_completion"
+# Fuzzy finder integration (Ctrl+R history, Ctrl+T files)
+if command -v fzf &>/dev/null; then
+    eval "$(fzf --bash)"
 fi
 
 # Launch fastfetch on interactive startup
@@ -25,4 +25,3 @@ fastfetch
 export CC=clang
 export CFLAGS="-fsanitize=signed-integer-overflow -fsanitize=undefined -ggdb3 -O0 -std=c11 -Wall -Werror -Wextra -Wno-sign-compare -Wno-unused-parameter -Wno-unused-variable"
 export LDLIBS="-lcrypt -lcs50 -lm"
-

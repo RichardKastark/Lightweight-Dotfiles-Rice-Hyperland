@@ -66,6 +66,10 @@ output_path = '~/.config/kitty/colors.conf'
 input_path = '~/.config/matugen/templates/rmpc-theme.ron'
 output_path = '~/.config/rmpc/theme.ron'
 
+[templates.slurp]
+input_path = '~/.config/matugen/templates/slurp-colors'
+output_path = '~/.config/slurp/colors'
+
 # User apps config themes
 
 [templates.nvim]

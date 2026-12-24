@@ -1,5 +1,12 @@
 #!/bin/bash
 
+# Kill previous instances of wob.sh loop to avoid duplicate watchers
+for pid in $(pgrep -f "wob.sh"); do
+    if [ "$pid" != "$$" ] && [ "$pid" != "$PPID" ]; then
+        kill "$pid" 2>/dev/null
+    fi
+done
+
 XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 WOBSOCK="${XDG_RUNTIME_DIR}/wob.fifo"
 

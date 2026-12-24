@@ -2,22 +2,41 @@
 
 [manager]
 # Current directory path in the header (Primary theme color)
-cwd = { fg = "#edb4eb", bold = true }
+cwd = { fg = "#bdc8d4", bold = true }
 
 # Border around the panes (Outline theme color)
-border_style = { fg = "#998d96" }
+border_style = { fg = "#919091" }
 
 # Selected files styling
-selection = { fg = "#ffd6fb", bg = "#633664", bold = true }
+selection = { fg = "#d9e4f0", bg = "#3d4852", bold = true }
 
 [status]
 # Status bar styling
-primary   = { fg = "#4a204c", bg = "#edb4eb", bold = true }
-secondary = { fg = "#f5dbf0", bg = "#534152" }
-tertiary  = { fg = "#ebdfe6", bg = "#241e23" }
+primary   = { fg = "#27323b", bg = "#bdc8d4", bold = true }
+secondary = { fg = "#dee3ea", bg = "#41474d" }
+tertiary  = { fg = "#e4e2e3", bg = "#1f2021" }
 
 [icon]
-# Style directory icons to match the primary theme color
-prepend_rules = [
-    { name = "*/", fg = "#edb4eb" }
+# Style general directory icons to match the primary theme color
+prepend_conds = [
+    { if = "dir & hovered", text = "", fg = "#bdc8d4" },
+    { if = "dir",           text = "", fg = "#bdc8d4" },
+]
+
+# Style common special directories to match the theme color
+prepend_dirs = [
+    { name = ".config",     text = "", fg = "#bdc8d4" },
+    { name = ".git",        text = "", fg = "#bdc8d4" },
+    { name = ".github",     text = "", fg = "#bdc8d4" },
+    { name = ".npm",        text = "", fg = "#bdc8d4" },
+    { name = "Desktop",     text = "", fg = "#bdc8d4" },
+    { name = "Development", text = "", fg = "#bdc8d4" },
+    { name = "Documents",   text = "", fg = "#bdc8d4" },
+    { name = "Downloads",   text = "", fg = "#bdc8d4" },
+    { name = "Library",     text = "", fg = "#bdc8d4" },
+    { name = "Movies",      text = "", fg = "#bdc8d4" },
+    { name = "Music",       text = "", fg = "#bdc8d4" },
+    { name = "Pictures",    text = "", fg = "#bdc8d4" },
+    { name = "Public",      text = "", fg = "#bdc8d4" },
+    { name = "Videos",      text = "", fg = "#bdc8d4" },
 ]

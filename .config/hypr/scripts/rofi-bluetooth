@@ -2,61 +2,90 @@
 
 # Rofi options
 theme_str='
-    window { width: 400px; }
-    listview { lines: 6; }
+    window { width: 460px; }
+    listview { lines: 7; }
 '
 
 # Get Bluetooth status
-power_status=$(bluetoothctl show | grep "Powered:" | awk '{print $2}')
+power_status=$(bluetoothctl show | awk '/Powered:/ {print $2}')
 
 if [ "$power_status" = "yes" ]; then
     status_msg="On"
-    toggle_msg="Turn Off Bluetooth"
+    toggle_msg="󰂲  Turn Off Bluetooth"
 else
     status_msg="Off"
-    toggle_msg="Turn On Bluetooth"
+    toggle_msg="󰂯  Turn On Bluetooth"
 fi
 
-# List paired devices
-paired_devices=$(bluetoothctl devices | awk '{print $2, substr($0, index($0,$3))}')
-
-# Generate menu options
-options="$toggle_msg\nScan for devices"
-if [ -n "$paired_devices" ]; then
-    while read -r mac name; do
-        # Check if connected
+build_device_list() {
+    local devs
+    devs=$(bluetoothctl devices | sed -E 's/^Device ([0-9A-F:]+) (.*)$/\1\t\2/')
+    [ -z "$devs" ] && return
+    while IFS=$'\t' read -r mac name; do
+        [ -z "$mac" ] && continue
         info=$(bluetoothctl info "$mac")
         if grep -q "Connected: yes" <<< "$info"; then
-            options="$options\nDisconnect: $name ($mac)"
+            echo "󰂱  Disconnect: $name ($mac)"
+        elif grep -q "Paired: yes" <<< "$info"; then
+            echo "  Connect: $name ($mac)"
         else
-            options="$options\nConnect: $name ($mac)"
+            echo "󰐕  Pair & Connect: $name ($mac)"
         fi
-    done <<< "$paired_devices"
+    done <<< "$devs"
+}
+
+options="$toggle_msg\n󰍉  Scan for new devices (5s)\n󰒓  Interactive bluetoothctl"
+if [ "$power_status" = "yes" ]; then
+    dev_lines=$(build_device_list)
+    [ -n "$dev_lines" ] && options="${options}\n${dev_lines}"
 fi
 
-choice=$(echo -e "$options" | rofi -dmenu -p "Bluetooth ($status_msg)" -theme-str "$theme_str")
+choice=$(printf "%b" "$options" | rofi -dmenu -i -p "Bluetooth ($status_msg)" -theme-str "$theme_str")
 
 [ -z "$choice" ] && exit 0
 
-if [ "$choice" = "Turn On Bluetooth" ]; then
+if [[ "$choice" == *"Turn On Bluetooth" ]]; then
+    rfkill unblock bluetooth 2>/dev/null || true
     bluetoothctl power on
-elif [ "$choice" = "Turn Off Bluetooth" ]; then
+    notify-send "Bluetooth" "Bluetooth powered on"
+elif [[ "$choice" == *"Turn Off Bluetooth" ]]; then
     bluetoothctl power off
-elif [ "$choice" = "Scan for devices" ]; then
-    # Open terminal with interactive scan
-    foot -T "Bluetooth Scan" -e bluetoothctl
-elif grep -q "Connect:" <<< "$choice"; then
-    mac=$(echo "$choice" | awk -F'(' '{print $2}' | tr -d ')')
-    name=$(echo "$choice" | awk -F'Connect: ' '{print $2}' | awk -F' \(' '{print $1}')
+    notify-send "Bluetooth" "Bluetooth powered off"
+elif [[ "$choice" == *"Scan for new devices"* ]]; then
+    if [ "$power_status" != "yes" ]; then
+        rfkill unblock bluetooth 2>/dev/null || true
+        bluetoothctl power on >/dev/null 2>&1
+    fi
+    notify-send "Bluetooth" "Scanning for new devices (5 seconds)..."
+    bluetoothctl --timeout 5 scan on >/dev/null 2>&1
+    # Re-launch menu showing all newly discovered devices ready to Pair & Connect
+    exec "$0"
+elif [[ "$choice" == *"Interactive bluetoothctl" ]]; then
+    foot -T "Bluetooth Scan" -e bash -c 'bluetoothctl scan on & sleep 1; bluetoothctl'
+elif [[ "$choice" == *"Pair & Connect:"* ]]; then
+    mac=$(echo "$choice" | grep -oE '([0-9A-F]{2}:){5}[0-9A-F]{2}')
+    name=$(echo "$choice" | sed -E 's/^.*Pair & Connect: (.*) \([0-9A-F:]+\)$/\1/')
+    notify-send "Bluetooth" "Pairing and connecting to $name..."
+    bluetoothctl pair "$mac" >/dev/null 2>&1 || true
+    bluetoothctl trust "$mac" >/dev/null 2>&1 || true
+    if bluetoothctl connect "$mac" >/dev/null 2>&1; then
+        notify-send "Bluetooth" "Paired and connected to $name"
+    else
+        notify-send -u critical "Bluetooth" "Failed to connect to $name"
+    fi
+elif [[ "$choice" == *"Connect:"* ]]; then
+    mac=$(echo "$choice" | grep -oE '([0-9A-F]{2}:){5}[0-9A-F]{2}')
+    name=$(echo "$choice" | sed -E 's/^.*Connect: (.*) \([0-9A-F:]+\)$/\1/')
     notify-send "Bluetooth" "Connecting to $name..."
-    if bluetoothctl connect "$mac"; then
+    bluetoothctl trust "$mac" >/dev/null 2>&1 || true
+    if bluetoothctl connect "$mac" >/dev/null 2>&1; then
         notify-send "Bluetooth" "Connected to $name"
     else
-        notify-send "Bluetooth" "Error connecting to $name"
+        notify-send -u critical "Bluetooth" "Error connecting to $name"
     fi
-elif grep -q "Disconnect:" <<< "$choice"; then
-    mac=$(echo "$choice" | awk -F'(' '{print $2}' | tr -d ')')
-    name=$(echo "$choice" | awk -F'Disconnect: ' '{print $2}' | awk -F' \(' '{print $1}')
-    bluetoothctl disconnect "$mac"
+elif [[ "$choice" == *"Disconnect:"* ]]; then
+    mac=$(echo "$choice" | grep -oE '([0-9A-F]{2}:){5}[0-9A-F]{2}')
+    name=$(echo "$choice" | sed -E 's/^.*Disconnect: (.*) \([0-9A-F:]+\)$/\1/')
+    bluetoothctl disconnect "$mac" >/dev/null 2>&1
     notify-send "Bluetooth" "Disconnected from $name"
 fi

@@ -1,0 +1,123 @@
+# Alfabeto Griego (Minúsculas)
+α  alpha alfa
+β  beta
+γ  gamma
+δ  delta
+ε  epsilon
+ζ  zeta
+η  eta
+θ  theta teta
+ι  iota
+κ  kappa
+λ  lambda
+μ  mu micro
+ν  nu
+ξ  xi
+π  pi
+ρ  rho ro
+σ  sigma
+τ  tau
+υ  upsilon
+φ  phi fi
+χ  chi ji
+ψ  psi
+ω  omega
+
+# Alfabeto Griego (Mayúsculas)
+Γ  Gamma
+Δ  Delta triangulo laplaciano
+Θ  Theta
+Λ  Lambda
+Ξ  Xi
+Π  Pi productoria
+Σ  Sigma sumatoria
+Υ  Upsilon
+Φ  Phi
+Ψ  Psi
+Ω  Omega ohmio
+
+# Cálculo y Análisis
+∑  sumatoria sum
+∏  productoria prod
+∫  integral
+∬  doble integral
+∭  triple integral
+∮  integral de contorno cerrada loop
+∂  derivada parcial partial
+∇  nabla gradiente divergencia rotacional
+√  raiz cuadrada sqrt
+∛  raiz cubica
+∜  raiz cuarta
+∞  infinito infinity
+lim  limite limit
+Δx  delta x incremento
+dx  diferencial dx
+dy  diferencial dy
+dt  diferencial dt
+
+# Lógica y Teoría de Conjuntos
+∀  para todo forall
+∃  existe exists
+∄  no existe not exists
+∈  pertenece element of in
+∉  no pertenece not in
+∋  contiene como elemento
+⊂  subconjunto propio subset
+⊃  superconjunto superset
+⊆  subconjunto o igual
+⊇  superconjunto o igual
+⊄  no es subconjunto
+∪  union
+∩  interseccion intersection
+∅  vacio empty set null
+∧  y logico and conjuncion
+∨  o logico or disyuncion
+¬  negacion not
+⇒  implica implies entonces
+⇔  si y solo si sii iff equivalencia
+→  tiende a flecha derecha rightarrow
+←  flecha izquierda leftarrow
+↔  flecha bidireccional
+∴  por lo tanto therefore
+∵  porque dado que because
+
+# Álgebra y Operaciones
+±  mas menos plus minus
+∓  menos mas
+×  multiplicacion por times cross
+÷  division divide
+·  punto producto dot
+∘  composicion de funciones circle
+≠  no igual diferente unequal not equal
+≈  aproximadamente igual approx
+≡  identico congruente equivalente
+≤  menor o igual leq
+≥  mayor o igual geq
+≪  mucho menor que
+≫  mucho mayor que
+∝  proporcional proportional
+∝  varies as
+∝  directamente proporcional
+∝  inversamente proporcional
+|x|  valor absoluto norma modulo
+∥  paralelo parallel
+∦  no paralelo
+⊥  perpendicular ortogonal
+∠  angulo angle
+°  grados degrees
+′  minutos prima derivative
+″  segundos doble prima
+
+# Conjuntos Numéricos
+ℕ  numeros naturales N
+ℤ  numeros enteros Z
+ℚ  numeros racionales Q
+ℝ  numeros reales R
+ℂ  numeros complejos C
+ℙ  numeros primos P
+
+# Constantes y Física
+ħ  h barra hbar constante de planck reducida
+ℏ  hbar planck
+ℵ₀  aleph cero aleph null
+ℯ  numero de euler e

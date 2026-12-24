@@ -17,7 +17,26 @@ secondary = { fg = "{{colors.on_secondary_container.default.hex}}", bg = "{{colo
 tertiary  = { fg = "{{colors.on_surface.default.hex}}", bg = "{{colors.surface_container.default.hex}}" }
 
 [icon]
-# Style directory icons to match the primary theme color
-prepend_rules = [
-    { name = "*/", fg = "{{colors.primary.default.hex}}" }
+# Style general directory icons to match the primary theme color
+prepend_conds = [
+    { if = "dir & hovered", text = "", fg = "{{colors.primary.default.hex}}" },
+    { if = "dir",           text = "", fg = "{{colors.primary.default.hex}}" },
+]
+
+# Style common special directories to match the theme color
+prepend_dirs = [
+    { name = ".config",     text = "", fg = "{{colors.primary.default.hex}}" },
+    { name = ".git",        text = "", fg = "{{colors.primary.default.hex}}" },
+    { name = ".github",     text = "", fg = "{{colors.primary.default.hex}}" },
+    { name = ".npm",        text = "", fg = "{{colors.primary.default.hex}}" },
+    { name = "Desktop",     text = "", fg = "{{colors.primary.default.hex}}" },
+    { name = "Development", text = "", fg = "{{colors.primary.default.hex}}" },
+    { name = "Documents",   text = "", fg = "{{colors.primary.default.hex}}" },
+    { name = "Downloads",   text = "", fg = "{{colors.primary.default.hex}}" },
+    { name = "Library",     text = "", fg = "{{colors.primary.default.hex}}" },
+    { name = "Movies",      text = "", fg = "{{colors.primary.default.hex}}" },
+    { name = "Music",       text = "", fg = "{{colors.primary.default.hex}}" },
+    { name = "Pictures",    text = "", fg = "{{colors.primary.default.hex}}" },
+    { name = "Public",      text = "", fg = "{{colors.primary.default.hex}}" },
+    { name = "Videos",      text = "", fg = "{{colors.primary.default.hex}}" },
 ]

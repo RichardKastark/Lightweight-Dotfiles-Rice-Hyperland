@@ -1,0 +1,19 @@
+#!/bin/bash
+INTERFACE=$1
+STATUS=$2
+[ "$INTERFACE" = "lo" ] && exit 0
+USER_NAME=richard
+USER_ID=$(id -u $USER_NAME)
+
+notify_user() {
+    sudo -u "$USER_NAME" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$USER_ID/bus" notify-send "$1" "$2"
+}
+
+case "$STATUS" in
+    up)
+        [ -n "$CONNECTION_ID" ] && notify_user "Wi-Fi Connected" "Network: $CONNECTION_ID"
+        ;;
+    down)
+        notify_user "Wi-Fi Disconnected" "Interface: $INTERFACE"
+        ;;
+esac

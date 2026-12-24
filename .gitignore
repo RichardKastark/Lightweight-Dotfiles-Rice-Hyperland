@@ -1,2 +1,13 @@
 .config/hypr/current_wallpaper
 Pictures/
+GIT_WORKFLOW.md
+.config/fish/fish_variables
+.config/fish/functions/gdrive-on.fish
+.config/fish/functions/gdrive-off.fish
+.config/fish/functions/usb-on.fish
+.config/fish/functions/usb-off.fish
+.config/fish/functions/kb-on.fish
+.config/fish/functions/kb-off.fish
+.config/fish/scripts/kb-watch.sh
+.config/systemd/user/kb-watch.service
+.config/systemd/user/hyprtracker.service

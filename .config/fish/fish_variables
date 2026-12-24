@@ -1,6 +1,0 @@
-# This file contains fish universal variable definitions.
-# VERSION: 3.0
-SETUVAR --export CFLAGS:\x2dWall\x20\x2dWextra
-SETUVAR --export LDLIBS:\x2dlcs50\x20\x2dlm
-SETUVAR __fish_initialized:4300
-SETUVAR fish_greeting:\x1d

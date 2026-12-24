@@ -2,8 +2,20 @@
 
 # Rofi options
 theme_str='
-    window { width: 500px; }
+    window { width: 520px; }
     listview { lines: 8; }
+'
+
+pass_theme_str='
+    window { width: 420px; }
+    mainbox { children: [ "inputbar" ]; }
+    entry { placeholder: "Enter password..."; }
+'
+
+ssid_theme_str='
+    window { width: 420px; }
+    mainbox { children: [ "inputbar" ]; }
+    entry { placeholder: "Enter network SSID..."; }
 '
 
 # Get Wi-Fi status
@@ -11,74 +23,102 @@ wifi_status=$(nmcli radio wifi)
 
 if [ "$wifi_status" = "enabled" ]; then
     status_msg="On"
-    toggle_msg="Turn Off Wi-Fi"
+    toggle_msg="󰖪  Turn Off Wi-Fi"
 else
     status_msg="Off"
-    toggle_msg="Turn On Wi-Fi"
+    toggle_msg="󰖩  Turn On Wi-Fi"
 fi
 
-# List available networks
-networks=$(nmcli -t -f SSID,SIGNAL,SECURITY,ACTIVE dev wifi list | grep -v '^:' | sort -t: -k2 -rn)
+# List available networks (deduplicated by SSID, sorted by signal strength)
+networks=$(nmcli -t -f SSID,SIGNAL,SECURITY,ACTIVE dev wifi list --rescan auto 2>/dev/null | \
+    awk -F: '$1 != "" && $1 != "--" { print $0 }' | \
+    sort -t: -k4,4r -k2,2rn | \
+    awk -F: '!seen[$1]++')
 
 # Generate menu options
-options="$toggle_msg\nSaved connections"
+options="$toggle_msg\n󰐕  Add network manually\n󰒓  Saved connections (nmtui)"
 if [ "$wifi_status" = "enabled" ] && [ -n "$networks" ]; then
     while IFS=: read -r ssid signal security active; do
         [ -z "$ssid" ] && continue
-        # Lock symbol if protected
         lock=""
-        if [ "$security" != "--" ]; then
-            lock="🔒"
+        if [ -n "$security" ] && [ "$security" != "--" ]; then
+            lock=" 🔒"
         fi
-        # Indicator if active
-        marker="  "
+        marker="   "
         if [ "$active" = "yes" ]; then
-            marker="✔ "
+            marker="✔  "
         fi
-        options="$options\n$marker$ssid ($signal% $lock)"
+        options="${options}\n${marker}${ssid} (${signal}%${lock})"
     done <<< "$networks"
 fi
 
-choice=$(echo -e "$options" | rofi -dmenu -p "Wi-Fi ($status_msg)" -theme-str "$theme_str")
+choice=$(printf "%b" "$options" | rofi -dmenu -i -p "Wi-Fi ($status_msg)" -theme-str "$theme_str")
 
 [ -z "$choice" ] && exit 0
 
-if [ "$choice" = "Turn On Wi-Fi" ]; then
+connect_with_password() {
+    local target_ssid="$1"
+    local pass
+    pass=$(rofi -dmenu -password -p "󰌾 $target_ssid" -theme-str "$pass_theme_str" < /dev/null)
+    [ -z "$pass" ] && exit 0
+
+    notify-send "Wi-Fi" "Connecting to $target_ssid..."
+    # Remove any broken/duplicate profile with the same SSID first
+    nmcli connection delete "$target_ssid" >/dev/null 2>&1 || true
+
+    if nmcli dev wifi connect "$target_ssid" password "$pass" >/dev/null 2>&1; then
+        # Clear any hardcoded BSSID lock so mesh/extenders work smoothly
+        nmcli connection modify "$target_ssid" 802-11-wireless.bssid "" >/dev/null 2>&1 || true
+        notify-send "Wi-Fi" "Connected to $target_ssid"
+    else
+        # Delete failed profile so NetworkManager does not loop trying to autoconnect
+        nmcli connection delete "$target_ssid" >/dev/null 2>&1 || true
+        notify-send -u critical "Wi-Fi" "Failed to connect to $target_ssid (Check password)"
+    fi
+}
+
+if [[ "$choice" == *"Turn On Wi-Fi" ]]; then
     nmcli radio wifi on
-elif [ "$choice" = "Turn Off Wi-Fi" ]; then
+    notify-send "Wi-Fi" "Wi-Fi enabled"
+elif [[ "$choice" == *"Turn Off Wi-Fi" ]]; then
     nmcli radio wifi off
-elif [ "$choice" = "Saved connections" ]; then
+    notify-send "Wi-Fi" "Wi-Fi disabled"
+elif [[ "$choice" == *"Saved connections"* ]]; then
     foot -T "Network Manager" -e nmtui
+elif [[ "$choice" == *"Add network manually" ]]; then
+    manual_ssid=$(rofi -dmenu -p "󰖩 SSID" -theme-str "$ssid_theme_str" < /dev/null)
+    [ -z "$manual_ssid" ] && exit 0
+    connect_with_password "$manual_ssid"
 else
-    # Clean selection to get the SSID
-    ssid=$(echo "$choice" | sed -E 's/^(✔ |  )//' | awk -F' \(' '{print $1}')
-    
+    # Clean selection to get exact SSID (preserving any parentheses in the SSID itself)
+    ssid="${choice#✔  }"
+    ssid="${ssid#   }"
+    ssid="${ssid% (*}"
+
     # Check if already active
-    if grep -q "^✔ " <<< "$choice"; then
+    if [[ "$choice" == "✔  "* ]]; then
         notify-send "Wi-Fi" "Already connected to $ssid"
         exit 0
     fi
-    
-    # Check if open security
-    is_protected=$(grep "🔒" <<< "$choice")
-    
-    if [ -z "$is_protected" ]; then
-        notify-send "Wi-Fi" "Connecting to $ssid..."
-        if nmcli dev wifi connect "$ssid"; then
+
+    # If a saved profile already exists for this SSID, try activating it directly first
+    if nmcli -t -f NAME connection show | grep -Fxq "$ssid"; then
+        notify-send "Wi-Fi" "Connecting to saved network $ssid..."
+        if nmcli connection up "$ssid" >/dev/null 2>&1; then
+            notify-send "Wi-Fi" "Connected to $ssid"
+            exit 0
+        fi
+    fi
+
+    # Otherwise check if open or protected network
+    if [[ "$choice" != *"🔒"* ]]; then
+        notify-send "Wi-Fi" "Connecting to open network $ssid..."
+        if nmcli dev wifi connect "$ssid" >/dev/null 2>&1; then
             notify-send "Wi-Fi" "Connected to $ssid"
         else
-            notify-send "Wi-Fi" "Error connecting to $ssid"
+            notify-send -u critical "Wi-Fi" "Error connecting to $ssid"
         fi
     else
-        # Ask for password using Rofi
-        pass=$(rofi -dmenu -password -p "Password for $ssid" -theme-str 'window { width: 300px; } listview { lines: 0; }')
-        [ -z "$pass" ] && exit 0
-        
-        notify-send "Wi-Fi" "Connecting to $ssid..."
-        if nmcli dev wifi connect "$ssid" password "$pass"; then
-            notify-send "Wi-Fi" "Connected to $ssid"
-        else
-            notify-send "Wi-Fi" "Error connecting to $ssid (Check password)"
-        fi
+        connect_with_password "$ssid"
     fi
 fi

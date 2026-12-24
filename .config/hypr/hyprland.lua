@@ -24,15 +24,17 @@ require("aplications")
 require("options")
 require("keybinds")
 require("windowrules")
+require("look")
 
 ---------------
 ---- INPUT ----
 ---------------
 
+-- Keyboard, mouse sensitivity and scroll
 hl.config({
     input = {
-        kb_layout  = "us",
-        kb_variant = "intl",
+        kb_layout  = "us_custom",
+        kb_variant = "intl_nocaret",
         kb_model   = "",
         kb_options = "",
         kb_rules   = "",
@@ -47,19 +49,14 @@ hl.config({
         },
     },
 })
-
+-- 3 fingers gesture
 hl.gesture({
     fingers = 3,
     direction = "horizontal",
     action = "workspace"
 })
 
--- Example per-device config
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Devices/ for more
-hl.device({
-    name        = "epic-mouse-v1",
-    sensitivity = -0.5,
-})
+
 
 
 

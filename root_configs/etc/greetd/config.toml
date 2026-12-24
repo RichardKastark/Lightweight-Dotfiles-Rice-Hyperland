@@ -1,0 +1,11 @@
+[terminal]
+# The VT to run the greeter on. Can be "next", "current" or a number
+# designating the VT.
+vt = 1
+
+# The default session, also known as the greeter.
+[default_session]
+
+command = "tuigreet --time --remember --asterisks --greeting 'Arch Linux' --cmd 'sh -c \"clear; exec start-hyprland >/dev/null 2>&1\"'"
+
+user = "greeter"

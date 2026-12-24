@@ -1,0 +1,4 @@
+# Evitar despertares fantasma en s2idle (HP EliteBook 845 G8)
+ACTION=="add|change", SUBSYSTEM=="power_supply", KERNEL=="AC", ATTR{power/wakeup}="disabled"
+ACTION=="add|bind|change", SUBSYSTEM=="mhi", KERNEL=="mhi0", ATTR{power/wakeup}="disabled"
+ACTION=="add|bind|change", SUBSYSTEM=="i2c", KERNEL=="i2c-SYNA30D2:00", ATTR{power/wakeup}="disabled"

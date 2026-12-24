@@ -18,7 +18,7 @@ if [ "$1" = "--init" ]; then
             SELECTED_PATH="$WALLPAPER_DIR/$first_wall"
             awww img "$SELECTED_PATH"
             ln -sf "$SELECTED_PATH" "$SYMLINK_PATH"
-            matugen image "$SELECTED_PATH"
+            matugen image "$SELECTED_PATH" -t scheme-smart
         fi
         exit 0
     fi
@@ -53,7 +53,7 @@ SELECTED_PATH="$WALLPAPER_DIR/$SELECTED_WALL"
 
 # Apply background and regenerate palette
 awww img "$SELECTED_PATH" --transition-type wipe --transition-fps 60 --transition-duration 3
-matugen image "$SELECTED_PATH"
+matugen image "$SELECTED_PATH" -t scheme-smart
 
 mkdir -p "$(dirname "$SYMLINK_PATH")"
 ln -sf "$SELECTED_PATH" "$SYMLINK_PATH"

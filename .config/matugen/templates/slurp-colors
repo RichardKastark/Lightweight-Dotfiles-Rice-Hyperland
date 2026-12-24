@@ -1,0 +1,1 @@
+-d -w 2 -b #{{colors.surface.default.hex_stripped}}88 -c #{{colors.primary.default.hex_stripped}}ff -s #{{colors.primary.default.hex_stripped}}1a -B #{{colors.surface_container.default.hex_stripped}}cc

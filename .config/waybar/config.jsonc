@@ -58,7 +58,7 @@
     "on-click": "foot -e btop"
   },
   "backlight": {
-    "device": "intel_backlight",
+    "device": "amdgpu_bl1",
     "format": "{icon}",
     "tooltip-format": "{percent}%",
     "format-icons": ["󰃞", "󰃝", "󰃟", "󰃠"],
@@ -66,7 +66,7 @@
     "min-length": 2
   },
   "memory": {
-    "interval": 2,
+    "interval": 5,
     "format": " {used:0.1f}G",
     "tooltip-format":"{used}GiB used of {total}GiB",
     "on-click": "foot -e btop"
@@ -101,7 +101,7 @@
     "tooltip-format-wifi": "{essid} ({frequency} GHz)\n⇣{bandwidthDownBytes}  ⇡{bandwidthUpBytes}",
     "tooltip-format-ethernet": "⇣{bandwidthDownBytes}  ⇡{bandwidthUpBytes}",
     "tooltip-format-disconnected": "Disconnected",
-    "interval": 3,
+    "interval": 5,
     "spacing": 1
   },
   "battery": {
@@ -116,7 +116,7 @@
     "format-full": "󰂅 {capacity}%",
     "tooltip-format-discharging": "{timeTo}",
     "tooltip-format-charging": "{timeTo}",
-    "interval": 5,
+    "interval": 15,
     "on-click": "wlogout",
     "states": {
       "warning": 20,

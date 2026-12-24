@@ -20,9 +20,10 @@ done
 # Gawk script to format output for Rofi with embedded icons
 read -r -d '' prog <<EOF
 /^[0-9]+\s<meta http-equiv=/ { next }
-match(\$0, /^([0-9]+)\s(\[\[\s)?binary.*(jpg|jpeg|png|bmp)/, grp) {
-    image = grp[1]"."grp[3]
-    system("[ -f $thumb_dir/"image" ] || echo " grp[1] "\\\\\t | cliphist decode | magick - -resize '256x256>' $thumb_dir/"image )
+/^[0-9]+\s<img src="blob:/ { next }
+match(\$0, /^([0-9]+)\s(\[\[\s)?binary.*(jpg|jpeg|png|bmp|webp)/, grp) {
+    image = grp[1] ".png"
+    system("[ -f '$thumb_dir'/" image " ] || printf '%s\\\\t' " grp[1] " | cliphist decode | magick - -resize '256x256>' png:'$thumb_dir'/" image)
     print \$0 "\0icon\x1f$thumb_dir/" image
     next
 }
@@ -41,4 +42,12 @@ choice=$(gawk <<< "$cliphist_list" "$prog" | rofi -dmenu -show-icons -p "Clipboa
 [ -z "$choice" ] && exit 1
 
 # Send the full selected line to decode and copy to the clipboard
-printf "%s" "$choice" | cliphist decode | wl-copy
+# Convert non-PNG images (JPEG/WebP/BMP) to PNG so Chromium/Google Docs/Electron always accept Ctrl+V
+if [[ "$choice" =~ ^[0-9]+[[:space:]]+\[\[[[:space:]]*binary.*(jpg|jpeg|bmp|webp) ]]; then
+    date +%s > "${XDG_RUNTIME_DIR:-/tmp}/cliphist-skip-img"
+    printf "%s" "$choice" | cliphist decode | magick - png:- | wl-copy --type image/png
+elif [[ "$choice" =~ ^[0-9]+[[:space:]]+\[\[[[:space:]]*binary.*png ]]; then
+    printf "%s" "$choice" | cliphist decode | wl-copy --type image/png
+else
+    printf "%s" "$choice" | cliphist decode | wl-copy
+fi

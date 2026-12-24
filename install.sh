@@ -64,7 +64,9 @@ echo
 if ask_confirm "Do you want to configure and enable Greetd as your display manager?"; then
   echo "Configuring Greetd..."
   sudo mkdir -p /etc/greetd
-  sudo cp Root_Configs/etc/greetd/config.toml /etc/greetd/config.toml
+  sudo cp root_configs/etc/greetd/config.toml /etc/greetd/config.toml
+  sudo mkdir -p /etc/systemd/system/greetd.service.d
+  sudo cp root_configs/etc/systemd/system/greetd.service.d/override.conf /etc/systemd/system/greetd.service.d/override.conf
   sudo systemctl enable greetd.service
   echo "Greetd configured and enabled."
 fi
@@ -79,8 +81,7 @@ if ask_confirm "Do you want to install and configure NetworkManager along with W
   
   echo "Configuring Wi-Fi notification script..."
   sudo mkdir -p /etc/NetworkManager/dispatcher.d
-  # Replace 'richard' with the real username in the network dispatcher script
-  sed "s/USER_NAME=richard/USER_NAME=$REAL_USER/g" Root_Configs/etc/NetworkManager/dispatcher.d/50-wifi-notify > /tmp/50-wifi-notify
+  sed "s/USER_NAME=richard/USER_NAME=$REAL_USER/g" root_configs/etc/NetworkManager/dispatcher.d/50-wifi-notify > /tmp/50-wifi-notify
   sudo cp /tmp/50-wifi-notify /etc/NetworkManager/dispatcher.d/50-wifi-notify
   sudo chmod +x /etc/NetworkManager/dispatcher.d/50-wifi-notify
   rm -f /tmp/50-wifi-notify
@@ -173,17 +174,23 @@ echo
 if [ -n "$AUR_HELPER" ]; then
   if ask_confirm "Do you want to install required AUR packages using $AUR_HELPER?"; then
     echo "Installing AUR packages (wlogout, xdg-desktop-portal-termfilechooser, pipes.sh, tty-clock, unimatrix)..."
-    sudo -u "$REAL_USER" $AUR_HELPER -S --needed --noconfirm wlogout xdg-desktop-portal-termfilechooser pipes.sh tty-clock unimatrix
+    sudo -u "$REAL_USER" $AUR_HELPER -S --needed --noconfirm wlogout xdg-desktop-portal-termfilechooser pipes.sh tty-clock unimatrix-git cbonsai
   fi
 else
   echo "Warning: Without an AUR helper, some key components like wlogout, xdg-desktop-portal-termfilechooser, and CLI decoration tools cannot be installed automatically."
 fi
 echo
 
-# --- 10. INSTALL PACMAN CORE PACKAGES ---
-if ask_confirm "Do you want to install the core packages and official utilities from Pacman?"; then
+# --- 10. INSTALL PACMAN CORE PACKAGES & FONTS ---
+if ask_confirm "Do you want to install the core packages, fonts, and official utilities from Pacman?"; then
   echo "Installing core packages..."
-  sudo pacman -S --needed --noconfirm hyprland waybar mako foot fish hyprlock hypridle hyprsunset brightnessctl playerctl power-profiles-daemon wl-clipboard cliphist grim slurp satty wf-recorder fastfetch btop imagemagick bash-completion gedit rofi-wayland matugen mpd awww rmpc pamixer libnotify xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk ffmpeg jq fd ripgrep fzf poppler xsel wob cava
+  sudo pacman -S --needed --noconfirm \
+    hyprland waybar mako foot kitty fish hyprlock hypridle hyprsunset \
+    brightnessctl playerctl power-profiles-daemon wl-clipboard cliphist grim slurp satty \
+    wf-recorder fastfetch btop imagemagick bash-completion gedit rofi-wayland rofi-calc rofi-emoji \
+    matugen mpd awww rmpc pamixer libnotify xdg-desktop-portal xdg-desktop-portal-hyprland \
+    xdg-desktop-portal-gtk ffmpeg jq fd ripgrep fzf poppler xsel resvg chafa perl-image-exiftool wob cava \
+    ttf-jetbrains-mono-nerd noto-fonts-emoji noto-fonts-cjk
 fi
 echo
 
@@ -201,13 +208,18 @@ if ask_confirm "Do you want to deploy the user configurations (.config, .bashrc,
   
   # Apply dynamic username substitutions in copied configurations
   echo "Updating user paths in configurations..."
-  sed -i "s|/home/richard|/home/$REAL_USER|g" "$REAL_HOME/.config/gtk-3.0/bookmarks"
-  sed -i "s|/home/richard|/home/$REAL_USER|g" "$REAL_HOME/.config/xdg-desktop-portal-termfilechooser/config"
+  sed -i "s|/home/richard|/home/$REAL_USER|g" "$REAL_HOME/.config/gtk-3.0/bookmarks" 2>/dev/null || true
+  sed -i "s|/home/richard|/home/$REAL_USER|g" "$REAL_HOME/.config/xdg-desktop-portal-termfilechooser/config" 2>/dev/null || true
   
-  # Enable Waybar systemd user service
+  # Enable Waybar & battery monitor systemd user services
   if [ -f "$REAL_HOME/.config/systemd/user/waybar.service" ]; then
     echo "Enabling Waybar systemd user service..."
     sudo -u "$REAL_USER" systemctl --user enable waybar.service || echo "Warning: Failed to enable waybar.service"
+  fi
+
+  if [ -f "$REAL_HOME/.config/systemd/user/battery-check.timer" ]; then
+    echo "Enabling Battery monitor systemd user timer..."
+    sudo -u "$REAL_USER" systemctl --user enable --now battery-check.timer || echo "Warning: Failed to enable battery-check.timer"
   fi
   
   echo "Configurations copied and customized for user $REAL_USER."
@@ -250,21 +262,47 @@ if ask_confirm "Do you want to configure and initialize MPD and RMPC as your mus
 fi
 echo
 
-# --- 14. AUTOMATIC POWER PROFILES ---
-if ask_confirm "Do you want to install the Udev rule for automatic power profile switching (battery/AC)?"; then
+# --- 14. AUTOMATIC POWER PROFILES & SYSTEM TIMEOUTS ---
+if ask_confirm "Do you want to install system root configurations (power profiles rule, shutdown timeout, zram)?"; then
   echo "Configuring power profile Udev rule..."
   REAL_UID=$(id -u "$REAL_USER")
-  sed -e "s/-u richard/-u $REAL_USER/g" -e "s/run\/user\/1000/run\/user\/$REAL_UID/g" Root_Configs/etc/udev/rules.d/99-power-profile.rules > /tmp/99-power-profile.rules
+  sed -e "s/-u richard/-u $REAL_USER/g" -e "s/run\/user\/1000/run\/user\/$REAL_UID/g" root_configs/etc/udev/rules.d/99-power-profile.rules > /tmp/99-power-profile.rules
   sudo cp /tmp/99-power-profile.rules /etc/udev/rules.d/99-power-profile.rules
   rm -f /tmp/99-power-profile.rules
   
+  echo "Deploying system shutdown timeout (15s limit)..."
+  sudo mkdir -p /etc/systemd/system.conf.d
+  sudo cp root_configs/etc/systemd/system.conf.d/timeout.conf /etc/systemd/system.conf.d/timeout.conf
+  
+  if [ -f "root_configs/etc/systemd/zram-generator.conf" ]; then
+    echo "Deploying ZRAM memory compression configuration..."
+    sudo cp root_configs/etc/systemd/zram-generator.conf /etc/systemd/zram-generator.conf
+  fi
+
   echo "Reloading udev rules..."
   sudo udevadm control --reload-rules && sudo udevadm trigger
-  echo "Power profile rules installed."
+  echo "System root configurations installed."
 fi
 echo
 
-# --- 15. CLEANUP INSTALLATION DIRECTORY ---
+# --- 15. OPTIONAL USER PRODUCTIVITY & SYSTEM UTILITIES ---
+if ask_confirm "Do you want to install optional functional user applications (mpv, gthumb, libreoffice, nwg-displays, gdu, duf, powertop, reflector, flatseal, qalculate, compression tools)?"; then
+  echo "Installing optional official repository applications..."
+  sudo pacman -S --needed --noconfirm \
+    nwg-displays 7zip unzip unrar gdu duf powertop reflector flatseal qalculate-gtk \
+    mpv gthumb gst-plugins-ugly gst-libav libreoffice-fresh
+  
+  if [ -n "$AUR_HELPER" ]; then
+    if ask_confirm "Do you also want to install optional AUR applications (visual-studio-code-bin, google-chrome, masterpdfeditor)?"; then
+      echo "Installing optional AUR packages..."
+      sudo -u "$REAL_USER" $AUR_HELPER -S --needed --noconfirm visual-studio-code-bin google-chrome masterpdfeditor
+    fi
+  fi
+  echo "Optional user utilities installed."
+fi
+echo
+
+# --- 16. CLEANUP INSTALLATION DIRECTORY ---
 if ask_confirm "Do you want to delete the cloned repository directory ($DIR) to keep the system clean?"; then
   echo "Cleaning up installation files..."
   cd "$REAL_HOME"
@@ -273,7 +311,7 @@ if ask_confirm "Do you want to delete the cloned repository directory ($DIR) to 
 fi
 echo
 
-# --- 16. COMPILING RELOAD AND REBOOT ---
+# --- 17. RELOAD AND REBOOT ---
 echo "Reloading Hyprland configuration..."
 if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
   sudo -u "$REAL_USER" hyprctl reload || true

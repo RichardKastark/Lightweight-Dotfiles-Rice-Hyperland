@@ -4,14 +4,15 @@
 * {
     background-image: none;
     font-size: 10px;
-    font-family: "JetBrains Mono NFM";
+    font-family: "JetBrainsMono Nerd Font";
 }
 
 window {
-    background-color: rgba(17, 17, 17, 0.45)
+    background-color: rgba(17, 17, 17, 0.45);
 }
 
-button {
+button,
+button:focus {
     border-radius: 20px;
     margin: 3px;
     color: @inverse_surface;
@@ -25,19 +26,13 @@ button {
     background-size: 20%;
     box-shadow: none;
     text-shadow: none;
-    animation: gradient_f 20s ease-in infinite;
+    transition: all 0.25s ease;
 }
 
 button:hover {
     background-color: @on_secondary_fixed_variant;
-    background-size: 30%;
+    background-size: 28%;
     border-color: @secondary;
-    animation: gradient_f 20s ease-in infinite;
-    transition: all 0.3s cubic-bezier(.55,0.0,.28,1.682);
-}
-
-button:focus {
-    border-color: alpha(@outline, 0.35);
 }
 
 /* Adjust the size of the icon or content inside the button */
@@ -45,27 +40,42 @@ button span {
     font-size: 1.5em; /* Increase the font size */
 }
 
-
-#lock {
+#lock,
+#lock:focus {
     background-image: image(url("./icons/lock.png"));
 }
+#lock:hover {
+    background-image: image(url("./icons/lock-hover.png"));
+}
 
-#logout {
+#logout,
+#logout:focus {
     background-image: image(url("./icons/logout.png"));
 }
+#logout:hover {
+    background-image: image(url("./icons/logout-hover.png"));
+}
 
-#suspend {
+#suspend,
+#suspend:focus {
     background-image: image(url("./icons/sleep.png"));
 }
+#suspend:hover {
+    background-image: image(url("./icons/sleep-hover.png"));
+}
 
-#shutdown {
+#shutdown,
+#shutdown:focus {
     background-image: image(url("./icons/power.png"));
 }
-
-#reboot {
-    background-image: image(url("./icons/restart.png"));
+#shutdown:hover {
+    background-image: image(url("./icons/power-hover.png"));
 }
 
-#hibernate {
-    background-image: image(url("./icons/hibernate.png"));
+#reboot,
+#reboot:focus {
+    background-image: image(url("./icons/restart.png"));
+}
+#reboot:hover {
+    background-image: image(url("./icons/restart-hover.png"));
 }

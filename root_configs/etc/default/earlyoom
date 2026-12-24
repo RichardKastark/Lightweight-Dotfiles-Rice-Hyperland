@@ -1,0 +1,3 @@
+# Managed by apply_root_optimizations.sh
+# Protect Hyprland + core desktop session; prefer killing replaceable renderers.
+EARLYOOM_ARGS="-r 3600 -m 5,3 -s 10,5 --avoid '(^|/)(init|systemd|Hyprland|greetd|waybar|dbus-broker|pipewire|wireplumber|sshd)$' --prefer '(^|/)(chrome|electron|QtWebEngineProc|java|soffice\\.bin)$'"
